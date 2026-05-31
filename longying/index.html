@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=1.5, minimum-scale=0.8">
+  <title>少年光影 · TFBOYS影视纪念站</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-image: url('./wangyedabeijing.jpg');
+      background-attachment: fixed;
+      background-position: center top;
+      background-repeat: no-repeat;
+      background-size: cover;
+      font-family: system-ui, 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+      color: #2e241f;
+      line-height: 1.5;
+      position: relative;
+      padding-top: 80px;
+      zoom: 3;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(255, 247, 237, 0.75);
+      backdrop-filter: blur(0px);
+      z-index: -1;
+    }
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      position: relative;
+      z-index: 2;
+    }
+    .header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      padding: 0.8rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .logo-area h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4A90D9, #5CB85C, #E74C3C);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .logo-area p { font-size: 0.75rem; color: #b45f2b; }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+    .nav-links a {
+      text-decoration: none; font-weight: 600; color: #5c3e2b;
+      transition: 0.2s; font-size: 0.9rem; cursor: pointer;
+      padding: 0.3rem 0; border-bottom: 2px solid transparent;
+    }
+    .nav-links a:hover, .nav-links a.active { color: #ff8c42; border-bottom-color: #ff8c42; }
+    .login-area { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    #userAvatarSmall { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #ffaa55; background: white; display: none; cursor: pointer; }
+    .user-name { font-weight: 600; color: #c56f1a; max-width: 100px; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    .btn-small { background: #ffaa55; border: none; color: white; padding: 6px 18px; border-radius: 40px; font-weight: 600; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+    .btn-small:hover { background: #f1902e; }
+    .hero-wallpaper {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 2rem;
+      margin-bottom: 2rem;
+      overflow: hidden;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    }
+    .wallpaper-slider {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 6;
+      background: #1a1a2e;
+    }
+    .slide-item {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-size: cover; background-position: center;
+      opacity: 0; transition: opacity 0.8s;
+    }
+    .slide-item.active { opacity: 1; }
+    .slider-dots {
+      position: absolute; bottom: 12px; left: 0; right: 0;
+      display: flex; justify-content: center; gap: 10px; z-index: 10;
+    }
+    .dot { width: 8px; height: 8px; background: rgba(255,255,255,0.6); border-radius: 50%; cursor: pointer; }
+    .dot.active { background: #ffaa55; width: 24px; border-radius: 6px; }
+    .card {
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(6px);
+      border-radius: 2rem; padding: 1.8rem 2rem; margin-bottom: 2.2rem;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05); border: 1px solid rgba(255, 240, 220, 0.8);
+    }
+    .section-title {
+      font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem;
+      border-left: 6px solid #ffaa44; padding-left: 1rem; color: #3b2a21;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-title.blue { border-left-color: #4A90D9; }
+    .section-title.green { border-left-color: #5CB85C; }
+    .section-title.red { border-left-color: #E74C3C; }
+    .member-select-row {
+      display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .member-select-card {
+      width: 180px; text-align: center; cursor: pointer;
+      background: #fffdf7; border-radius: 1.5rem; padding: 1.5rem 1rem;
+      transition: all 0.3s; border: 3px solid transparent;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .member-select-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+    .member-select-card.blue-card { border-color: #4A90D9; }
+    .member-select-card.green-card { border-color: #5CB85C; }
+    .member-select-card.red-card { border-color: #E74C3C; }
+    .member-select-card .member-avatar {
+      width: 80px; height: 80px; border-radius: 50%;
+      background-size: cover; background-position: center;
+      margin: 0 auto 10px; border: 3px solid #ffe0c0;
+    }
+    .member-select-card h3 { font-size: 1.1rem; color: #3b2a21; }
+    .drama-sublist { display: none; margin-top: 1rem; }
+    .drama-sublist.active { display: block; }
+    .drama-subsection { margin-bottom: 1.5rem; }
+    .drama-subsection h4 {
+      font-size: 1rem; color: #b45f2a; margin-bottom: 0.8rem;
+      padding-left: 12px; border-left: 3px solid #ffaa55;
+    }
+    .drama-grid-new {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.8rem;
+    }
+    .drama-item {
+      display: flex; align-items: center; gap: 10px;
+      background: #fffdf7; border-radius: 12px; padding: 10px 14px;
+      cursor: pointer; transition: all 0.3s;
+      border: 1px solid #ffe8d0; position: relative;
+    }
+    .drama-item:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.1); border-color: #ffaa55; }
+    .drama-item .drama-poster {
+      width: 50px; height: 65px; border-radius: 8px;
+      background-size: cover; background-position: center;
+      flex-shrink: 0; background-color: #ffe0c0;
+    }
+    .drama-item .drama-info { flex: 1; min-width: 0; }
+    .drama-item .drama-info h5 { font-size: 0.9rem; color: #3b2a21; margin-bottom: 2px; }
+    .drama-item .drama-info .year { font-size: 0.7rem; color: #999; }
+    .drama-item .drama-info .role { font-size: 0.75rem; color: #b97f3e; font-weight: 600; }
+    .drama-item .arrow { color: #ffaa55; font-size: 1rem; flex-shrink: 0; }
+    .badge-movie {
+      position: absolute; top: 6px; right: 6px;
+      background: #4A90D9; color: white; font-size: 0.6rem;
+      padding: 1px 6px; border-radius: 8px; font-weight: 600;
+    }
+    .badge-tv {
+      position: absolute; top: 6px; right: 6px;
+      background: #E74C3C; color: white; font-size: 0.6rem;
+      padding: 1px 6px; border-radius: 8px; font-weight: 600;
+    }
+    .drama-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .drama-tab {
+      padding: 8px 18px; border-radius: 25px; border: 2px solid #ddd;
+      background: white; cursor: pointer; font-weight: 600;
+      font-size: 0.85rem; transition: all 0.2s; white-space: nowrap;
+    }
+    .drama-tab:hover { border-color: #ffaa55; color: #ff7518; }
+    .drama-tab.active { background: #ff7518; color: white; border-color: #ff7518; }
+    .drama-tab.tab-blue { border-color: #4A90D9; color: #4A90D9; }
+    .drama-tab.tab-blue.active { background: #4A90D9; color: white; }
+    .drama-tab.tab-green { border-color: #5CB85C; color: #5CB85C; }
+    .drama-tab.tab-green.active { background: #5CB85C; color: white; }
+    .drama-tab.tab-red { border-color: #E74C3C; color: #E74C3C; }
+    .drama-tab.tab-red.active { background: #E74C3C; color: white; }
+    .characters-new-layout { display: flex; flex-direction: column; gap: 1.5rem; }
+    .char-block {
+      display: flex; gap: 1.5rem; background: #fffaf5;
+      border-radius: 1.5rem; padding: 1.2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      border: 1px solid #ffe2c4; align-items: flex-start;
+      transition: transform 0.2s;
+    }
+    .char-block:hover { transform: translateY(-3px); }
+    .char-block.blue-block { border-left: 5px solid #4A90D9; }
+    .char-block.green-block { border-left: 5px solid #5CB85C; }
+    .char-block.red-block { border-left: 5px solid #E74C3C; }
+    .char-avatar-large {
+      width: 90px; height: 90px; border-radius: 50%;
+      background-size: cover; background-position: center;
+      flex-shrink: 0; border: 3px solid #ffe0c0;
+    }
+    .char-avatar-large.avatar-blue { border-color: #4A90D9; }
+    .char-avatar-large.avatar-green { border-color: #5CB85C; }
+    .char-avatar-large.avatar-red { border-color: #E74C3C; }
+    .char-detail { flex: 1; }
+    .char-detail h3 { font-size: 1.3rem; color: #3b2a21; margin-bottom: 4px; }
+    .char-detail .actor-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .actor-tag-new { padding: 3px 10px; border-radius: 15px; font-size: 0.75rem; font-weight: 600; }
+    .tag-blue-new { background: #D6EAF8; color: #2471A3; }
+    .tag-green-new { background: #D5F5E3; color: #1E8449; }
+    .tag-red-new { background: #FADBD8; color: #C0392B; }
+    .char-detail .desc { font-size: 0.9rem; color: #4d3a28; line-height: 1.6; }
+    .char-detail .drama-ref { font-size: 0.8rem; color: #ff7518; font-weight: 600; margin-bottom: 4px; }
+    .carousel-wrapper { display: flex; align-items: center; gap: 10px; position: relative; }
+    .scroll-grid {
+      display: flex; gap: 1rem; overflow-x: auto;
+      scroll-behavior: smooth; padding: 0.5rem 0.2rem 1rem;
+      flex: 1; scrollbar-width: thin;
+    }
+    .gallery-item {
+      flex: 0 0 auto; width: 210px;
+      aspect-ratio: 1 / 0.9;
+      background-size: cover; background-position: center;
+      border-radius: 1.2rem; border: 2px solid #f5bc7a;
+      transition: transform 0.3s;
+    }
+    .gallery-item:hover { transform: scale(1.03); }
+    .video-item {
+      flex: 0 0 auto; width: 100%; aspect-ratio: 16 / 9;
+      background: #f2e2d2; border-radius: 1.2rem; border: 2px solid #e1bc8b;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; color: #b7712e; font-size: 0.8rem;
+      text-align: center; padding: 0.5rem;
+    }
+    .carousel-btn {
+      background: #ffaa55; border: none; color: white;
+      font-size: 1.5rem; width: 42px; height: 42px;
+      border-radius: 50%; cursor: pointer; flex-shrink: 0;
+      z-index: 5;
+    }
+    .carousel-btn:hover { background: #f1902e; }
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6); z-index: 1000; display: none;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-content {
+      background: white; border-radius: 1.5rem; padding: 2rem;
+      max-width: 650px; width: 90vw; max-height: 80vh;
+      overflow-y: auto; position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 12px; right: 16px;
+      font-size: 1.5rem; cursor: pointer; color: #b97f3e;
+      background: none; border: none;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .hidden { display: none !important; }
+    footer { text-align: center; margin-top: 2rem; color: #ad8865; font-size: 0.8rem; }
+    .profile-modal {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 380px; max-width: 90vw; background: white;
+      border-radius: 2rem; padding: 1.8rem; z-index: 1001;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3); text-align: center;
+    }
+    .profile-modal.hidden { display: none; }
+    .back-btn {
+      display: inline-block; padding: 6px 16px;
+      background: #fff; border: 2px solid #ffaa55;
+      color: #ff7518; border-radius: 20px;
+      cursor: pointer; font-weight: 600; font-size: 0.85rem;
+      margin-bottom: 1rem; transition: 0.2s;
+    }
+    .back-btn:hover { background: #ffaa55; color: white; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo-area">
+      <h1>🎭 少年光影 · TFBOYS影视站</h1>
+      <p>💙王俊凯 · 💚王源 · ❤️易烊千玺 影视作品全记录</p>
+    </div>
+  <div class="nav-links">
+    <a href="../index.html" style="background:#ffaa55; color:#1e293b; padding:4px 12px; border-radius:20px; text-decoration:none; font-weight:600;">🏠 返回主站</a>
+    <a href="../shiji.html" style="color:#5c3e2b; text-decoration:none; font-weight:600; padding:4px 8px;">⭐ 实绩中心</a>
+    <a href="../singer.html" style="color:#5c3e2b; text-decoration:none; font-weight:600; padding:4px 8px;">🎵 歌手库</a>
+    <a data-page="home" class="active" style="color:#ff8c42; border-bottom:2px solid #ff8c42; padding:4px 8px;">🏠 影视首页</a>
+    <a data-page="dramas" style="color:#5c3e2b; text-decoration:none; font-weight:600; padding:4px 8px;">📺 影视作品</a>
+    <a data-page="characters" style="color:#5c3e2b; text-decoration:none; font-weight:600; padding:4px 8px;">👤 角色介绍</a>
+    <a data-page="gallery" style="color:#5c3e2b; text-decoration:none; font-weight:600; padding:4px 8px;">📷 精彩图库</a>
+    <a data-page="videos" style="color:#5c3e2b; text-decoration:none; font-weight:600; padding:4px 8px;">🎬 精彩视频</a>
+ 
+</div>
+    <div class="login-area" id="loginArea">
+      <img id="userAvatarSmall" src="" alt="头像">
+      <span id="userDisplayName" class="user-name"></span>
+      <button class="btn-small" id="loginToggleBtn">登录</button>
+    </div>
+  </div>
+
+  <div class="hero-wallpaper">
+    <div class="wallpaper-slider" id="wallpaperSlider">
+      <div id="sliderContainer"></div>
+      <div class="slider-dots" id="sliderDots"></div>
+    </div>
+  </div>
+
+    <div id="page-home" class="page active">
+    <div class="card">
+      <div class="section-title">📖 关于本站</div>
+      <p style="line-height:1.8; font-size:1rem;">
+        欢迎来到「少年光影 · TFBOYS影视纪念站」，这是一个专为王俊凯、王源、易烊千玺三位少年偶像精心打造的影视作品全记录平台。
+      </p>
+      <p style="line-height:1.8; font-size:1rem; margin-top:0.8rem;">
+        从2016年三人共同出演《超少年密码》《青云志》《小别离》开始，到2017年联手主演《我们的少年时代》成为一代观众心中的青春记忆，再到各自在电影和电视剧领域不断突破、屡获殊荣——王俊凯凭借《万里归途》《野孩子》等作品在大银幕上不断证明自己的票房号召力，王源在《地久天长》《孤星计划》等作品中展现了超越年龄的表演深度，易烊千玺更是凭借《少年的你》《满江红》《小小的我》等影片成为华语影坛最受瞩目的新生代演员，斩获金鸡奖、百花奖等多项重量级荣誉。
+      </p>
+      <p style="line-height:1.8; font-size:1rem; margin-top:0.8rem;">
+        本站收录了三位成员从出道至今的全部影视作品，包括集体主演的经典剧集和个人发展的电影、电视剧。每个角色都配有详尽的介绍和深度感悟，希望能带您重温那些热血的、感动的、难忘的少年光影时刻。
+      </p>
+      <p style="line-height:1.8; font-size:1rem; margin-top:0.8rem;">
+        点击导航栏的「影视作品」可按成员分类查看完整片单，点击剧集即可查看详细的剧情简介和深度感悟；「角色介绍」页面提供了三人全部影视角色的详细介绍；「精彩图库」收录了大量珍贵剧照，支持自动轮播浏览；「精彩视频」则汇集了经典片段和幕后花絮。
+      </p>
+      <p style="line-height:1.8; font-size:1rem; margin-top:0.8rem;">
+        无论您是陪伴他们一路走来的老粉，还是刚刚了解他们的新朋友，希望本站都能让您更深入地了解王俊凯、王源、易烊千玺在影视道路上的成长与蜕变。青春不散场，光影永留存。
+      </p>
+      <div style="margin-top:1.5rem; text-align:center;">
+        <a href="comments.html" style="display:inline-block; background:#ffaa55; color:white; padding:12px 30px; border-radius:40px; text-decoration:none; font-weight:600;">💬 进入留言板</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-dramas" class="page">
+    <div class="card">
+      <div class="section-title">📺 影视作品 · 点击头像查看</div>
+      <div class="member-select-row">
+        <div class="member-select-card blue-card" onclick="showMemberDramas('karry')">
+          <div class="member-avatar" style="background-image: url('./wangjunkai.jpg');"></div>
+          <h3>💙 王俊凯</h3>
+        </div>
+        <div class="member-select-card green-card" onclick="showMemberDramas('roy')">
+          <div class="member-avatar" style="background-image: url('./wangyuan2.jpg');"></div>
+          <h3>💚 王源</h3>
+        </div>
+        <div class="member-select-card red-card" onclick="showMemberDramas('jackson')">
+          <div class="member-avatar" style="background-image: url('./yiyangqianxi.jpg');"></div>
+          <h3>❤️ 易烊千玺</h3>
+        </div>
+      </div>
+      <div id="memberDramaList"></div>
+    </div>
+  </div>
+
+  <div id="page-characters" class="page">
+    <div class="card">
+      <div class="section-title">🎭 全部角色介绍</div>
+      <div class="drama-tabs" id="dramaTabs">
+        <button class="drama-tab tab-blue active" data-drama="karry_all">💙 王俊凯全部角色</button>
+        <button class="drama-tab tab-green" data-drama="roy_all">💚 王源全部角色</button>
+        <button class="drama-tab tab-red" data-drama="jackson_all">❤️ 易烊千玺全部角色</button>
+      </div>
+      <div class="characters-new-layout" id="dynamicCharacters"></div>
+    </div>
+  </div>
+
+  <div id="page-gallery" class="page">
+    <div class="card">
+      <div class="section-title">📷 精彩剧照 · 自动轮播</div>
+      <div class="carousel-wrapper">
+        <button class="carousel-btn" id="prevGalleryBtn">‹</button>
+        <div class="scroll-grid" id="galleryScrollGrid"></div>
+        <button class="carousel-btn" id="nextGalleryBtn">›</button>
+      </div>
+      <div style="text-align:center; margin-top:10px;">
+        <span style="font-size:0.75rem; color:#b97f3e;">🔄 图片每1.25秒自动滚动 | 鼠标悬停暂停</span>
+      </div>
+    </div>
+  </div>
+
+<div id="page-videos" class="page">
+    <div class="section-title" style="margin-bottom:1rem;">🎬 精彩视频</div>
+    <div class="card" style="padding:1rem;">
+      <div class="carousel-wrapper">
+               <button class="carousel-btn" id="prevVideoBtn">‹</button>
+        <div class="scroll-grid" id="videoScrollGrid"></div>
+        <button class="carousel-btn" id="nextVideoBtn">›</button>
+      </div>
+    </div>
+  </div>
+  <footer>🌟 TFBOYS影视纪念站 · 青春不散场 | 💙王俊凯 · 💚王源 · ❤️易烊千玺</footer>
+</div>
+
+<div class="modal-overlay" id="dramaModal"><div class="modal-content" id="dramaModalContent"></div></div>
+<div id="profileModal" class="profile-modal hidden">
+  <span style="position:absolute;top:10px;right:15px;font-size:24px;cursor:pointer;color:#b97f3e;" id="closeProfileBtn">×</span>
+  <h3 style="color:#ff8c42;">⚾ 个人资料</h3>
+  <img id="profileAvatar" style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid #ffaa55;margin:10px;cursor:pointer;">
+  <p style="font-size:12px;color:#b97f3e;">点击头像可更换</p>
+  <input type="text" id="profileNickname" placeholder="昵称" style="width:80%;padding:10px;border-radius:20px;border:1.5px solid #ffe0c0;text-align:center;margin:10px;">
+  <input type="file" id="profileAvatarInput" accept="image/*" style="display:none;">
+  <div><button id="saveProfileBtn" style="background:#ffaa55;border:none;padding:10px 20px;border-radius:20px;color:white;font-weight:bold;cursor:pointer;">保存</button><button id="cancelProfileBtn" style="background:#ddd;border:none;padding:10px 20px;border-radius:20px;color:#666;cursor:pointer;">取消</button></div>
+</div>
+
+<script>
+var STORAGE_CURRENT_USER = "youth_current_user";
+var STORAGE_USERS_PREFIX = "youth_user_";
+var STORAGE_ALL_USERNAMES = "youth_all_usernames";
+var DEFAULT_AVATAR = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2745%27 fill=%27%23ffaa55%27/%3E%3Ctext x=%2750%27 y=%2768%27 text-anchor=%27middle%27 fill=%27%23fff%27 font-size=%2744%27%3E⚾%3C/text%3E%3C/svg%3E';
+function getAllUsernames() { var list = localStorage.getItem(STORAGE_ALL_USERNAMES); return list ? JSON.parse(list) : []; }
+function saveAllUsernames(usernames) { localStorage.setItem(STORAGE_ALL_USERNAMES, JSON.stringify(usernames)); }
+function getCurrentUser() { var curr = localStorage.getItem(STORAGE_CURRENT_USER); return curr ? JSON.parse(curr) : null; }
+
+var memberDramas = {
+  karry: {
+    name: "王俊凯",
+    movies: [
+      { id: "karry_m1", title: "万里归途", year: "2022", role: "成朗", img: "./wanliguitu.jpg" },
+      { id: "karry_m2", title: "野孩子", year: "2024", role: "马亮", img: "./yehaizi.jpg" },
+      { id: "karry_m3", title: "刺猬", year: "2024", role: "周正", img: "./ciwei.jpg" },
+      { id: "karry_m4", title: "749局", year: "2024", role: "马山", img: "./749ju.jpg" },
+      { id: "karry_m5", title: "断·桥", year: "2022", role: "孟超", img: "./duanqiao.jpg" },
+      { id: "karry_m6", title: "解忧杂货店", year: "2017", role: "小波", img: "./jieyouzahuodian.jpg" }
+    ],
+    tvs: [
+      { id: "drama5", title: "天坑鹰猎", year: "2018", role: "张保庆", img: "./tiankengyinglie.jpg" },
+      { id: "drama6", title: "上古密约", year: "2020", role: "百里昊和", img: "./shanggumiyue.png" },
+      { id: "drama1", title: "我们的少年时代", year: "2017", role: "邬童", img: "./womendeshaonianshidai.jpg" },
+      { id: "drama2", title: "超少年密码", year: "2016", role: "夏常安", img: "./chaoshaonianmima.jpg" },
+      { id: "drama3", title: "青云志", year: "2016", role: "少年林惊羽", img: "./qingyunzhi.jpg" },
+      { id: "drama4", title: "小别离", year: "2016", role: "李想", img: "./xiaobieli.jpg" }
+    ]
+  },
+  roy: {
+    name: "王源",
+    movies: [
+      { id: "roy_m1", title: "地久天长", year: "2019", role: "刘星", img: "./dijiutianchang.jpg" },
+      { id: "roy_m2", title: "我和我的家乡", year: "2020", role: "小韩老师", img: "./wohewodejiaxiang.jpg" },
+           { id: "roy_m4", title: "孤星计划", year: "2024", role: "李一民", img: "./guxingjihua.jpg" },
+      { id: "drama8", title: "爵迹系列", year: "2016-2020", role: "苍白少年/呦夜", img: "./juejixilie.jpg" },
+      { id: "roy_m5", title: "我看见两朵一样的云", year: "2026", role: "阿志", img: "./wokanjianliangduoyiyangdeyun.jpg" }
+    ],
+    tvs: [
+      { id: "drama7", title: "大主宰", year: "2020", role: "牧尘", img: "./dazhuzai.jpg" },
+      { id: "roy_t1", title: "追光的日子", year: "2023", role: "高远", img: "./zhuiguangderizi.jpg" },
+      { id: "drama1", title: "我们的少年时代", year: "2017", role: "班小松", img: "./womendeshaonianshidai.jpg" },
+      { id: "drama2", title: "超少年密码", year: "2016", role: "隋玉", img: "./chaoshaonianmima.jpg" },
+      { id: "drama4", title: "小别离", year: "2016", role: "王峻", img: "./xiaobieli.jpg" }
+    ]
+  },
+  jackson: {
+    name: "易烊千玺",
+    movies: [
+      { id: "drama10", title: "少年的你", year: "2019", role: "小北", img: "./shaoniandeni.jpg" },
+      { id: "drama11", title: "送你一朵小红花", year: "2020", role: "韦一航", img: "./songniyiduoxiaohonghua.jpg" },
+      { id: "jackson_m1", title: "长津湖系列", year: "2021-2022", role: "伍万里", img: "./changjinghuxilie.jpg" },
+      { id: "jackson_m2", title: "奇迹·笨小孩", year: "2022", role: "景浩", img: "./qijibenxiaohai.jpg" },
+      { id: "jackson_m3", title: "满江红", year: "2023", role: "孙均", img: "./manjianghong.jpg" },
+      { id: "jackson_m4", title: "小小的我", year: "2024", role: "刘春和", img: "./xiaoxiaodewo.jpg" }
+    ],
+    tvs: [
+      { id: "drama9", title: "长安十二时辰", year: "2019", role: "李必", img: "./changanshiershichen.jpg" },
+      { id: "jackson_t1", title: "热血同行", year: "2020", role: "阿易", img: "./rexuetongxing.jpg" },
+      { id: "drama1", title: "我们的少年时代", year: "2017", role: "尹柯", img: "./womendeshaonianshidai.jpg" },
+      { id: "jackson_t2", title: "思美人", year: "2017", role: "少年屈原", img: "./simeiren.jpg" }
+    ]
+  }
+};
+
+function showMemberDramas(memberKey) {
+  var data = memberDramas[memberKey];
+  if (!data) return;
+  var container = document.getElementById('memberDramaList');
+  var html = '<button class="back-btn" onclick="showAllMembers()">← 返回选择成员</button>';
+  html += '<div class="drama-subsection"><h4>🎬 电影作品</h4><div class="drama-grid-new">';
+  for (var i = 0; i < data.movies.length; i++) {
+    var m = data.movies[i];
+    html += '<div class="drama-item" onclick="openDramaModal(\'' + m.id + '\')" style="position:relative;">' +
+      '<div class="drama-poster" style="background-image: url(\'' + m.img + '\');"></div>' +
+      '<div class="drama-info"><h5>' + m.title + '</h5><span class="year">' + m.year + '</span><br><span class="role">饰演：' + m.role + '</span></div>' +
+      '<span class="badge-movie">电影</span><span class="arrow">›</span></div>';
+  }
+  html += '</div></div>';
+  html += '<div class="drama-subsection"><h4>📺 电视剧作品</h4><div class="drama-grid-new">';
+  for (var j = 0; j < data.tvs.length; j++) {
+    var t = data.tvs[j];
+    html += '<div class="drama-item" onclick="openDramaModal(\'' + t.id + '\')" style="position:relative;">' +
+      '<div class="drama-poster" style="background-image: url(\'' + t.img + '\');"></div>' +
+      '<div class="drama-info"><h5>' + t.title + '</h5><span class="year">' + t.year + '</span><br><span class="role">饰演：' + t.role + '</span></div>' +
+      '<span class="badge-tv">电视剧</span><span class="arrow">›</span></div>';
+  }
+  html += '</div></div>';
+  container.innerHTML = html;
+  container.style.display = 'block';
+  document.querySelector('.member-select-row').style.display = 'none';
+}
+
+function showAllMembers() {
+  document.getElementById('memberDramaList').innerHTML = '';
+  document.getElementById('memberDramaList').style.display = 'none';
+  document.querySelector('.member-select-row').style.display = 'flex';
+}
+
+// ===== 角色数据（每个角色独立头像） =====
+var characterData = {
+  karry_all: {
+    title: "💙 王俊凯 · 全部影视角色",
+    characters: [
+      { name: "邬童", actor: "王俊凯", color: "blue", img: "./wutong.jpg", dramaRef: "我们的少年时代 (2017)", desc: "月亮岛中学棒球队王牌投手，性格外冷内热。表面孤傲冷漠，实则内心渴望友情与认同。转学后加入小熊队，用精湛的球技和永不言弃的精神带领球队走出解散危机，在赛场上证明了自己的价值。王俊凯在拍摄期间真正学习了棒球，在烈日下反复练习投球动作，将角色的孤傲与内心的柔软演绎得恰到好处，让观众看到了一个立体真实的邬童。这个角色也成为他早期演艺生涯中的代表作之一，展现了少年在竞技体育中成长的热血与感动。" },
+      { name: "夏常安", actor: "王俊凯", color: "blue", img: "./xiachangan.jpg", dramaRef: "超少年密码 (2016)", desc: "拥有高度发达情感系统的AI少年，敏感而细腻。在探寻身世的过程中经历从迷茫到觉醒的转变，逐渐理解人类情感的复杂与珍贵，最终勇敢面对自己的真实身份。王俊凯精准演绎了AI从机械到人性的微妙变化，将角色的困惑、挣扎与最终的释然层层递进地展现出来。这部剧是TFBOYS首次尝试科幻题材，王俊凯通过细腻的表演让观众相信，即使是人工智能也可以拥有真挚的情感，探讨了科技与人性之间的深刻命题。" },
+      { name: "少年林惊羽", actor: "王俊凯", color: "blue", img: "./shaonianlinjingyu.jpg", dramaRef: "青云志 (2016)", desc: "草庙村遗孤，天资卓越的修仙少年。性格冷峻孤傲，白衣胜雪、剑气如虹，在内心深处坚守正义。王俊凯首次挑战古装仙侠便展现了超乎年龄的表演张力，吊威亚、舞剑花都是全新挑战。他将天才剑客的孤高与重情重义完美融合，让林惊羽这个角色既有仙气飘飘的飘逸感，又有少年人特有的热血与执着，为后续古装角色奠定了坚实基础。拍摄期间每天凌晨开始化妆，厚重的戏服在夏天更是考验。" },
+      { name: "李想", actor: "王俊凯", color: "blue", img: "./lixiang.jpg", dramaRef: "小别离 (2016)", desc: "正值青春叛逆期的少年，与父亲冲突不断。表面倔强不羁，内心渴望被理解。王俊凯精准捕捉了角色身上的迷茫与成长阵痛，与父亲的冲突戏份真实动人，展现了青春期特有的矛盾与挣扎。拍摄时他正处于相似年纪，很多情感都是本色流露，让李想这个角色充满了真实感和共鸣力，也让观众看到了王俊凯在生活化表演中的天赋和潜力，以及他对家庭关系题材的深刻理解。" },
+      { name: "张保庆", actor: "王俊凯", color: "blue", img: "./zhangbaoqing.png", dramaRef: "天坑鹰猎 (2018)", desc: "北京胡同长大的痞气少年，只身前往东北鹰屯探寻父亲失踪真相。表面玩世不恭，内心正义感爆棚，在冒险中结识生死之交。王俊凯提前一个月前往东北体验生活，学习当地口音，在零下三十度的严寒中坚持不用替身完成所有动作戏。张保庆是他从偶像转型演员的关键角色，展现了他在极端环境下驾驭复杂人物的能力和敬业精神，也让业内看到了他作为演员的无限潜力。" },
+      { name: "百里昊和", actor: "王俊凯", color: "blue", img: "./bailihaohe.jpg", dramaRef: "上古密约 (2020)", desc: "幼年登基的少年君主，在权臣环伺中隐忍成长。表面玩世不恭，实则心怀天下，一步步夺回属于自己的权力。王俊凯首次挑战帝王角色，需要演绎从天真少年到深沉君主的转变，阅读大量历史书籍研究少年皇帝的心理。剧中一场五分钟独白戏拍摄了整整一天，导演评价他的表演超出了年龄的成熟，展现了他驾驭复杂人物的能力，为后续古装角色积累了宝贵经验。" },
+      { name: "成朗", actor: "王俊凯", color: "blue", img: "./chenglang.jpg", dramaRef: "万里归途 (2022)", desc: "外交部新人在战乱撤侨行动中迅速成长，从青涩懵懂到独当一面。面对炮火与危机，他用勇气与智慧守护同胞安全，在生死考验中完成了从男孩到男人的蜕变。王俊凯塑造的外交官形象真实可信，将角色的恐惧、坚定与成长层次分明地展现出来。国庆档票房冠军的成绩证明了他作为电影演员的号召力，也让观众看到了他驾驭主旋律大制作的能力和不断突破自我的决心。" },
+      { name: "孟超", actor: "王俊凯", color: "blue", img: "./mengchao.jpg", dramaRef: "断·桥 (2022)", desc: "生活在社会边缘的底层少年，为追寻真相陷入危险漩涡。孟超身上带着沉重的秘密和无法言说的痛苦，王俊凯挑战暗黑风格角色，将绝望与执着演绎得令人心碎。他深入体验角色心理状态，用克制的表演传递出角色内心的汹涌，与影帝王景春、马思纯的对手戏毫不逊色，演技获业内广泛认可，证明了他驾驭文艺片和复杂人物的出色能力。" },
+      { name: "马亮", actor: "王俊凯", color: "blue", img: "./maliang.jpg", dramaRef: "野孩子 (2024)", desc: "流浪少年与弃婴之间超越血缘的亲情故事。马亮虽然生活在社会最底层，却拥有最纯粹的善良，用自己微薄的力量守护着更弱小的生命。王俊凯深入刻画了底层少年的坚韧与温柔，将角色对弃婴的无私守护演绎得感人至深，在粗粝的生活质感中展现了人性最温暖的光芒。中秋档票房冠军的成绩证明了他作为男主角的票房号召力。" },
+      { name: "周正", actor: "王俊凯", color: "blue", img: "./zhouzheng.jpg", dramaRef: "刺猬 (2024)", desc: "性格古怪的少年，像刺猬一样用尖刺保护柔软的内心。家庭喜剧片的外壳下藏着深刻的情感内核，王俊凯在荒诞中传递温情，表演自然松弛。他将角色的怪异行为与内心脆弱完美结合，让观众在笑声中感受到深深的共鸣，展现了驾驭喜剧角色的出色能力，以及与实力派前辈对戏时的从容与自信。" },
+      { name: "马山", actor: "王俊凯", color: "blue", img: "./mashan.jpg", dramaRef: "749局 (2024)", desc: "少年加入神秘机构749局，探索超自然现象背后的真相。特效大片中的亮眼表现，动作戏份亲自上阵，展现了日益成熟的演技和敬业态度。王俊凯将角色的好奇、恐惧与成长演绎得层次分明，在宏大的科幻设定中注入了真实的人物情感，让观众在视觉震撼之外也能感受到角色的内心世界。" },
+      { name: "小波", actor: "王俊凯", color: "blue", img: "./xiaobo.jpg", dramaRef: "解忧杂货店 (2017)", desc: "改编自东野圭吾同名小说的奇幻故事，三个少年在深夜闯入废弃杂货店，开启穿越时空的书信往来。小波是三人中最沉默寡言却心思最细腻的那个，在帮助他人解决烦恼的过程中也逐渐找到了自己的人生方向。王俊凯将角色的迷惘与成长演绎得细腻动人，在温暖治愈的氛围中展现了文艺气质。" }
+    ]
+  },
+  roy_all: {
+    title: "💚 王源 · 全部影视角色",
+    characters: [
+      { name: "班小松", actor: "王源", color: "green", img: "./wangyuan.jpg", dramaRef: "我们的少年时代 (2017)", desc: "月亮岛中学棒球队队长，热血乐观的捕手。作为球队重组的关键人物，他始终坚信团队的力量，用不灭的热情感染每一位队员。无论面对多大困难，他都以积极态度带领队伍重返全国大赛舞台。王源将角色的乐观与坚韧演绎得极具感染力，那句不到最后一刻永远不要放弃不仅是台词，也成了他本人的信念。拍摄期间他真正投入棒球训练，用汗水和努力诠释了少年追梦的纯粹与执着。" },
+      { name: "隋玉", actor: "王源", color: "green", img: "./suiyu.jpg", dramaRef: "超少年密码 (2016)", desc: "三位AI中最为温柔善良的存在，总能细腻感知他人情绪。他是团队中的调和剂，用温暖化解矛盾，展现了AI也可以拥有柔软而真挚的内心。王源赋予了这个角色独特的灵气，将AI从机械到人性化的转变演绎得自然流畅，让观众看到了他细腻的表演风格和对角色内心世界的深刻理解，也为科幻题材注入了温暖的人文关怀。" },
+      { name: "少年张小凡", actor: "王源", color: "green", img: "./shaonianzhangxiaofan.jpg", dramaRef: "青云志 (2016)", desc: "看似平凡的草庙村少年，实则身怀异宝。憨厚善良，在逆境中从不言弃，用最笨拙的方式走出不凡之路。王源将角色的质朴与坚韧演绎得淋漓尽致，那句我命由我不由天成为经典。他用心揣摩了张小凡从懵懂少年到坚定修士的成长弧光，让这个平凡角色散发出不平凡的光芒，也证明了真正的强大不在于天赋而在于永不放弃的勇气。" },
+      { name: "王峻", actor: "王源", color: "green", img: "./wangjun.jpg", dramaRef: "小别离 (2016)", desc: "全剧的小太阳，阳光开朗、重情重义。在朋友最需要帮助时从不缺席，用温暖与善良诠释了友情最美好的样子。王源本色出演般地将角色的温暖与善良传递给观众，让人看到了友情最纯粹的模样，也展现了他作为演员的天然亲和力。这个角色虽然戏份不算最多，但每次出场都能给观众带来温暖和力量。" },
+      { name: "牧尘", actor: "王源", color: "green", img: "./muchen.jpg", dramaRef: "大主宰 (2020)", desc: "北灵境少年，天生没有灵力却从不认命。凭借坚韧意志一步步踏上修炼之路，守护家人与爱人。王源为角色进行了三个月体能和武术训练，每天六小时高强度训练减重近十公斤。沙漠重头戏顶着四十度高温拍摄一周，牧尘那句我命由我不由天也成了他的座右铭，这部剧见证了王源从少年偶像到成熟演员的蜕变。" },
+      { name: "苍白少年/呦夜", actor: "王源", color: "green", img: "./cangbaishaonian.jpg", dramaRef: "爵迹系列 (2016-2020)", desc: "奥汀大陆魂术世界的神秘存在，几乎没有台词，全靠眼神和肢体语言传达情感。王源专门学习现代舞让动作更流畅优雅，动作捕捉需穿着特殊紧身衣保持绝对精准。他后来回忆说这是最安静却最累的角色，因为每一个微表情都会被放大，这部电影让他深刻理解了表演是一门身体的艺术，也为他打开了奇幻题材的大门。" },
+      { name: "刘星", actor: "王源", color: "green", img: "./liuxing.jpg", dramaRef: "地久天长 (2019)", desc: "柏林电影节获奖影片，王源饰演被收养的养子刘星。与老戏骨王景春、咏梅对戏毫不逊色，将青春期少年的叛逆与内心的柔软演绎得真实动人。他在片中展现了超越年龄的表演成熟度，用克制的表演传递出角色复杂的情感层次，获得国际影坛关注，也证明了他作为演员的可塑性和深度。" },
+      { name: "小韩老师", actor: "王源", color: "green", img: "./xiaohanlaoshi.jpg", dramaRef: "我和我的家乡 (2020)", desc: "国庆献礼片回乡之路单元中扎根乡村教育的年轻教师。温暖朴实的表演风格，将乡村教师的坚守与热爱演绎得真挚感人。虽然戏份不算最多，但王源用真诚的表演让这个小角色散发出温暖的光芒，展现了社会责任感和作为演员的可塑性，也让观众看到了他驾驭现实主义题材的能力。" },
+           { name: "李一民", actor: "王源", color: "green", img: "./liyimin.jpg", dramaRef: "孤星计划 (2024)", desc: "特殊年代下少年们的秘密行动与成长故事。谍战悬疑题材的新尝试，角色复杂多变，需要在紧张刺激的剧情中精准把握角色心理变化。王源展现了日益成熟的演技和对角色的深刻理解，是他演艺生涯中又一重要突破，也让观众看到了他在类型片中的广阔发展空间。" },
+      { name: "高远", actor: "王源", color: "green", img: "./gaoyuan.jpg", dramaRef: "追光的日子 (2023)", desc: "高考题材剧中饰演心怀音乐梦想的高中生，在追梦路上经历挫折与成长。王源本色出演音乐少年，兼任音乐策划，将角色对梦想的执着演绎得真实动人。他把自己对音乐的热爱融入角色，让高远的追梦之旅充满了真诚和感染力，也让观众看到了他作为全能艺人的独特魅力。" },
+      { name: "阿志", actor: "王源", color: "green", img: "./azhi.jpg", dramaRef: "我看见两朵一样的云 (2026)", desc: "诗意影像风格的文艺片，讲述少年阿志的奇幻旅程与自我寻找。王源以细腻表演刻画了角色的孤独与渴望，在诗意的画面中展现了角色丰富的内心世界。预告片已引发影迷期待，这部作品将进一步展现他在文艺片领域的表演深度和艺术追求。" }
+    ]
+  },
+  jackson_all: {
+    title: "❤️ 易烊千玺 · 全部影视角色",
+    characters: [
+      { name: "尹柯", actor: "易烊千玺", color: "red", img: "./yingke1.png", dramaRef: "我们的少年时代 (2017)", desc: "全能学霸兼冷静捕手，因家庭压力一度放弃棒球。在班小松等人的激励下重拾梦想，用智慧分析对手、稳住比赛节奏，成为球队不可或缺的大脑。易烊千玺用克制的表演传递了角色内心的挣扎与坚定，展现了少年在学业与热爱之间寻求平衡的真实状态，是他早期表演中令人印象深刻的角色，也让观众看到了他内敛而有力的表演风格。" },
+      { name: "谌浩轩", actor: "易烊千玺", color: "red", img: "./chenhaoxuan.jpg", dramaRef: "超少年密码 (2016)", desc: "最晚被激活的AI少年，保持着纯粹的好奇与天真。他对世界充满探索欲，纯真在复杂的人类世界中格外珍贵。易烊千玺用干净的眼神和自然的肢体语言塑造了这个令人心疼的角色，将AI少年的懵懂与逐渐觉醒的情感演绎得细腻动人，展现了他早期表演中独特的灵气和对角色内心的精准把握。" },
+      { name: "小七", actor: "易烊千玺", color: "red", img: "./xiaoqi.jpg", dramaRef: "青云志 (2016)", desc: "身世成谜的神秘少年，灵动如风、来去无踪。背负着不为人知的秘密，每一次出现都牵动剧情走向。易烊千玺用极具张力的眼神戏赋予了这个角色无限想象空间，在古装造型中展现了独特的气质，为他后续的古装角色积累了宝贵经验，也让观众看到了他驾驭神秘角色的能力。" },
+      { name: "宋云哲", actor: "易烊千玺", color: "red", img: "./songyunzhe.jpg", dramaRef: "小别离 (2016)", desc: "话不多却心思细腻的少年，用沉默承载属于自己的故事。易烊千玺以克制表演传递角色内心汹涌，那场无声哭泣的戏至今让观众动容。他证明了少即是多的表演哲学，用最少的台词传递了最丰富的情感，让宋云哲成为全剧最令人心疼的角色之一，也展现了他超越年龄的表演成熟度。" },
+      { name: "少年屈原", actor: "易烊千玺", color: "red", img: "./shaonianquyuan.jpg", dramaRef: "思美人 (2017)", desc: "饰演少年时期的爱国诗人屈原，展现其年少时的才华与抱负。古装造型惊艳，将少年屈原的风骨与才情演绎得恰到好处。易烊千玺为角色注入了青春气息，让历史人物焕发出新的生命力，也展现了他驾驭古装角色的能力和对历史人物的深刻理解。" },
+      { name: "李必", actor: "易烊千玺", color: "red", img: "./libi.jpg", dramaRef: "长安十二时辰 (2019)", desc: "年仅二十三岁执掌靖安司的少年天才，十二时辰内必须拯救长安。表面冷静沉稳，内心承受巨大压力。易烊千玺研读唐代历史、练习文言台词，每天提前三小时背诵。雨中崩溃戏让无数观众落泪，凭借此角获得华鼎奖最佳新锐演员，是业内认可度飙升的里程碑之作，也开启了他在历史正剧中的广阔道路。" },
+      { name: "阿易", actor: "易烊千玺", color: "red", img: "./ayi.jpg", dramaRef: "热血同行 (2020)", desc: "清末民初热血青春剧中饰演身世神秘的少年阿易，在乱世中追寻正义。展现了易烊千玺在打戏和情感戏上的全面能力，角色成长线清晰有力。打戏亲自上阵获好评，将角色的热血与坚韧演绎得令人热血沸腾，也展现了他驾驭年代剧和动作戏的出色能力。" },
+      { name: "小北", actor: "易烊千玺", color: "red", img: "./xiaobei.jpg", dramaRef: "少年的你 (2019)", desc: "生活在社会底层的街头少年，满身伤痕却拥有最纯粹的情感。用生命守护陈念，剃寸头、学抽烟彻底颠覆偶像形象。监狱对视的长镜头被影评人称为年度最动人表演，斩获15.58亿票房，获金鸡奖最佳男主角提名，是他大银幕处女作也是封神之作，标志着华语影坛新生代演员的崛起。" },
+      { name: "韦一航", actor: "易烊千玺", color: "red", img: "./weiyihang.jpg", dramaRef: "送你一朵小红花 (2020)", desc: "患有脑瘤的少年，从自我封闭到勇敢面对生活。减重、学方言、与真实患者交流，雨中告白场景将角色积压的情感完全释放，笑中带泪。票房14.32亿，他用韦一航告诉所有人：每一个认真生活的人都值得一朵小红花，表演层次丰富令人动容，也展现了他驾驭现实主义家庭题材的深厚功力。" },
+      { name: "伍万里", actor: "易烊千玺", color: "red", img: "./wuwanli.jpg", dramaRef: "长津湖系列 (2021-2022)", desc: "抗美援朝题材史诗巨制中饰演从野孩子成长为真正战士的伍万里。易烊千玺将角色的成长弧光演绎得震撼人心，从顽劣到坚毅的转变令人信服。打破中国影史多项票房纪录，他在吴京、段奕宏等前辈面前毫不逊色，展现了驾驭宏大战争题材的实力和作为新生代演员的担当。" },
+      { name: "景浩", actor: "易烊千玺", color: "red", img: "./jinghao.jpg", dramaRef: "奇迹·笨小孩 (2022)", desc: "深圳创业故事中为救妹妹孤注一掷的少年景浩。易烊千玺将底层少年的挣扎与不屈演绎得令人泪目，雨中追货的戏成为经典。提名金鸡奖最佳男主角，他用真实质朴的表演让观众相信，平凡人也能创造奇迹，在现实主义题材中展现了强大的情感共鸣力和票房号召力。" },
+      { name: "孙均", actor: "易烊千玺", color: "red", img: "./sunjun.jpg", dramaRef: "满江红 (2023)", desc: "张艺谋导演的南宋悬疑喜剧中饰演亲兵营副统领孙均。获长春电影节最佳男演员奖。易烊千玺展现了驾驭复杂角色的能力，阴鸷与热血并存，表演层次丰富。在沈腾、张译等实力派演员中毫不逊色，冷面形象深入人心，证明了他驾驭大导演大制作的能力。" },
+      { name: "刘春和", actor: "易烊千玺", color: "red", img: "./liuchunhe.jpg", dramaRef: "小小的我 (2024)", desc: "饰演患有脑瘫的少年刘春和，用坚韧打破命运枷锁。获金鸡奖最佳男主角奖。易烊千玺的表演达到新高度，身体控制和情感爆发力惊人，被誉为年度最佳表演。他花了大量时间研究脑瘫患者的行为特征，用极度真实的表演震撼了每一位观众，标志着他在表演艺术上的又一次飞跃。" }
+    ]
+  }
+};
+
+function renderCharacters(dramaId) {
+  var data = characterData[dramaId];
+  if (!data) return;
+  var container = document.getElementById('dynamicCharacters');
+  if (!container) return;
+  var html = '';
+  for (var i = 0; i < data.characters.length; i++) {
+    var ch = data.characters[i];
+    var blockClass = 'char-block ' + ch.color + '-block';
+    var avatarClass = 'char-avatar-large avatar-' + ch.color;
+    var imgSrc = ch.img;
+    html += '<div class="' + blockClass + '"><div class="' + avatarClass + '" style="background-image: url(\'' + imgSrc + '\');"></div><div class="char-detail"><div class="drama-ref">📺 ' + ch.dramaRef + '</div><h3>' + ch.name + '</h3><div class="actor-tags"><span class="actor-tag-new tag-' + ch.color + '-new">饰演者：' + ch.actor + '</span></div><div class="desc">' + ch.desc + '</div></div></div>';
+  }
+  container.innerHTML = html;
+  var tabs = document.querySelectorAll('#dramaTabs .drama-tab');
+  for (var j = 0; j < tabs.length; j++) { tabs[j].classList.toggle('active', tabs[j].getAttribute('data-drama') === dramaId); }
+}
+
+var dramaTabs = document.querySelectorAll('#dramaTabs .drama-tab');
+for (var i = 0; i < dramaTabs.length; i++) { dramaTabs[i].addEventListener('click', function() { renderCharacters(this.getAttribute('data-drama')); }); }
+
+var dramaDetails = {
+  drama1:{title:"⚾ 我们的少年时代",actors:[{name:"王俊凯",role:"邬童",color:"blue"},{name:"王源",role:"班小松",color:"green"},{name:"易烊千玺",role:"尹柯",color:"red"}],intro:"月亮岛中学棒球队面临解散危机，天才投手邬童从对手学校转学而来。他性格孤傲冷漠，球技却令人叹服。热血捕手班小松是球队队长，始终坚信团队的力量，用不灭的热情感染每一位队员。学霸尹柯因家庭压力一度放弃棒球，在班小松等人的激励下重拾梦想。三人从最初的误解与隔阂，到后来彼此信任、并肩作战，在汗水与泪水中逐渐成长。每一次挥棒都是对梦想的执着追逐，每一次奔跑都是对青春的深情告白。他们经历过失败的苦涩，也品尝过胜利的甘甜，最终携手闯入全国大赛，用拼搏书写了属于少年的荣耀篇章。",insight:"这部剧不仅是关于棒球，更是关于少年如何在挫折中找到自己的位置。邬童表面冷傲实则渴望友情，班小松的乐观是团队的精神支柱，尹柯用智慧证明冷静也是一种力量。三个角色像极了棒球运动中的不同位置——投手、捕手和游击手，各自不可或缺。拍摄期间，三位演员真正学习了棒球，在烈日下反复练习投球和击球动作，甚至有人因此受伤也坚持拍摄。导演曾说，他想通过棒球这项团队运动，讲述中国少年关于荣誉、友情和成长的故事。剧中那句不到最后一刻永远不要放弃，至今仍激励着无数观众。青春就像一场棒球赛，你永远不知道下一球会是什么，但只要还在场上，就有逆转的可能。这部剧也是TFBOYS三人首次共同主演的电视剧，成为无数粉丝心中的经典。"},
+  drama2:{title:"🤖 超少年密码",actors:[{name:"王俊凯",role:"夏常安",color:"blue"},{name:"王源",role:"隋玉",color:"green"},{name:"易烊千玺",role:"谌浩轩",color:"red"}],intro:"在近未来世界，三位AI少年夏常安、隋玉、谌浩轩拥有与人类无异的外表和情感系统。夏常安敏感细腻，最早开始质疑自己的存在意义；隋玉温柔善良，是三人中的调和剂；谌浩轩纯真执着，对世界充满好奇。他们在人类世界中寻找自我，面对我是谁的终极命题，同时揭开关于自身身世的秘密。从最初的天真懵懂到逐渐觉醒，三个AI少年经历了被利用、被质疑、被抛弃的痛苦，也体验了友情、信任与爱的温暖。他们的旅程不仅是对真相的追寻，更是对何为人性这一哲学命题的深刻探讨。",insight:"这是TFBOYS首次尝试科幻题材，也是他们演艺生涯中极具挑战性的作品。演绎AI角色需要把握非人感与人性之间的微妙平衡——动作要略带机械感，但眼神必须传递真实情感。王俊凯饰演的夏常安在发现自己真实身份后经历了从崩溃到接纳的过程；王源的隋玉总能用温暖化解矛盾；易烊千玺的谌浩轩则用干净的眼神打动了无数观众。拍摄期间，三位演员阅读了大量关于人工智能的书籍，尝试理解机器思维的逻辑。这部剧探讨了一个深刻的问题：当人工智能拥有情感，他们是否应该拥有与人类同等的权利？虽然播出已有多年，但其中关于科技伦理的思考在今天看来依然具有前瞻性，也让观众看到了TFBOYS作为演员的可塑性。"},
+  drama3:{title:"🏔️ 青云志",actors:[{name:"王俊凯",role:"少年林惊羽",color:"blue"},{name:"王源",role:"少年张小凡",color:"green"},{name:"易烊千玺",role:"小七",color:"red"}],intro:"草庙村一夜被屠，三位遗孤林惊羽、张小凡和小七拜入青云门。林惊羽天资卓越，性格冷峻孤傲，白衣胜雪剑气如虹；张小凡看似平凡憨厚，实则身怀异宝，在逆境中从不言弃；小七灵动神秘，身世成谜，每一次出现都牵动剧情走向。三人在修仙路上经历爱恨情仇、生离死别，从最初的天真少年成长为独当一面的修士。仙侠世界的宏大画卷徐徐展开，正邪较量、门派纷争、爱恨纠葛交织其中，谱写了一段荡气回肠的少年史诗。",insight:"这是TFBOYS首次尝试古装仙侠题材，吊威亚、舞剑花、骑马……每一项都是全新挑战。王俊凯的林惊羽白衣胜雪，将天才少年的孤傲与重情重义完美融合；王源的少年张小凡看似平凡，却在逆境中展现出惊人的韧性，那句我命由我不由天成为经典；易烊千玺的小七神秘莫测，用极具张力的眼神戏赋予角色无限想象空间。古装剧的拍摄强度远超现代剧，每天凌晨就要开始化妆，厚重的头套和戏服在夏天更是考验。但三位少年从未抱怨，反而利用休息时间互相练习打戏动作。导演评价他们有着超出年龄的专业态度。这部剧让观众看到了TFBOYS作为演员的可塑性，也为他们后续的古装角色奠定了坚实基础。"},
+  drama4:{title:"📚 小别离",actors:[{name:"王俊凯",role:"李想",color:"blue"},{name:"王源",role:"王峻",color:"green"},{name:"易烊千玺",role:"宋云哲",color:"red"}],intro:"三个普通家庭面对孩子升学、留学和成长的选择，展开了一段关于爱与分离的温暖故事。李想正值青春叛逆期，与父亲冲突不断，表面倔强不羁，内心却渴望被理解；王峻阳光开朗、重情重义，是全剧的小太阳，在朋友最需要帮助时从不缺席；宋云哲话不多却心思细腻，用沉默承载属于自己的故事。三个少年在友情、亲情和学业压力中摸索前行，经历了一次次小别离——与父母的别离、与朋友的别离、与过去自己的别离。每一次别离都是成长的必修课。",insight:"虽然TFBOYS在剧中戏份不算最多，但他们的角色却深入人心。王俊凯的李想身上带着青春期特有的迷茫与倔强，与父亲的冲突戏份真实动人；王源的王峻用温暖与善良诠释了友情最美好的样子；易烊千玺的宋云哲以克制表演传递角色内心汹涌，那场无声哭泣的戏至今让观众动容。拍摄这部剧时，他们自己也正处于和角色相似的年纪，所以很多情感都是本色流露。这部剧聚焦中国式家庭教育与成长阵痛，TFBOYS的出演让更多年轻观众产生共鸣。别离是成长的必修课，而这部剧教会我们，真正的友情不会因距离而消散，家人的爱也永远不会因为别离而减少。"},
+  drama5:{title:"🦅 天坑鹰猎",actors:[{name:"王俊凯",role:"张保庆",color:"blue"}],intro:"北京胡同长大的痞气少年张保庆，为寻找父亲失踪的真相只身前往东北鹰屯。他表面玩世不恭、痞气十足，内心却正义感爆棚。在神秘的天坑深处，他结识了一群生死之交，也发现了隐藏在黑暗中的惊人秘密。从最初的鲁莽少年到逐渐成熟的冒险者，张保庆在一次次生死考验中完成了蜕变。",insight:"这是王俊凯首次担当大男主剧集，也是他从偶像转型演员的重要作品。张保庆这个角色与他本人反差极大，为了贴近角色，王俊凯提前一个月前往东北体验生活，学习当地口音，甚至跟着猎户上山学鹰猎。拍摄期间正值寒冬，零下三十度的天气里，他坚持不用替身完成所有雪地追逐戏份。有一场掉入冰河的戏，他反复拍摄了七次，直到导演满意为止。这部剧让业内看到了王俊凯作为演员的潜力和敬业精神，他也凭借张保庆一角获得了多个演技奖项提名，从偶像到演员的转型之路由此开启。"},
+  drama6:{title:"🏯 上古密约",actors:[{name:"王俊凯",role:"百里昊和",color:"blue"}],intro:"少年君主百里昊和幼年登基，在权臣环伺的朝堂中隐忍成长。他表面玩世不恭、不务正业，实则心怀天下，暗中布局。从天真少年到深沉君主，百里昊和在权谋与道义间周旋，一步步夺回属于自己的权力，守护家国天下。",insight:"这是王俊凯首次挑战帝王角色，百里昊和的复杂性格为他提供了广阔的表演空间。剧中他需要演绎从天真少年到深沉君主的转变，年龄跨度极大。王俊凯在采访中提到，为了理解百里昊和的心理，他阅读了大量历史书籍，研究少年皇帝在权谋中的生存之道。剧中有一场长达五分钟的独白戏，他需要一气呵成地表达角色内心的愤怒、隐忍与决心，这场戏拍摄了整整一天。导演评价他的表演超出了年龄的成熟，这个角色也让观众看到了王俊凯驾驭复杂人物的能力。"},
+  drama7:{title:"🐉 大主宰",actors:[{name:"王源",role:"牧尘",color:"green"}],intro:"北灵境少年牧尘，天生没有灵力却从不认命。他凭借坚韧意志一步步踏上修炼之路，守护家人、爱人与伙伴，最终成为大千世界的守护者。从被嘲笑废柴到万众敬仰，牧尘用行动证明了真正的强大不在于天赋，而在于永不放弃的勇气和守护重要之人的决心。",insight:"这是王源首部独挑大梁的玄幻剧，牧尘的成长轨迹与他本人的经历有着奇妙的呼应——都是从平凡走向不凡，都经历过不被看好的阶段。王源为这部剧进行了长达三个月的体能和武术训练，每天六小时的高强度训练让他减重近十公斤。剧中大量打戏由他亲自完成，尤其是在沙漠中的那场重头戏，顶着四十度高温连续拍摄一周。牧尘那句我命由我不由天不仅是角色的信念，也成为了王源的座右铭。他在杀青时写道：牧尘教会我，真正的强大不是天赋，而是永不放弃的勇气。这部剧见证了王源从少年偶像到成熟演员的蜕变。"},
+  drama8:{title:"✨ 爵迹系列",actors:[{name:"王源",role:"苍白少年/呦夜",color:"green"}],intro:"奥汀大陆魂术世界暗流涌动，苍白少年身份成谜，游走于各方势力之间。全CG动作捕捉技术打造奇幻视觉盛宴，在宏大的魂术世界中，苍白少年守护着不为人知的秘密，他的每一次出现都牵动着世界的命运走向。",insight:"爵迹采用全CG动作捕捉技术拍摄，这对演员的想象力是极大考验——需要在绿幕前凭空表演，想象自己身处奇幻世界。王源饰演的苍白少年神秘莫测，几乎没有台词，全靠眼神和肢体语言传达情感。为了这个角色，他专门学习了现代舞，让身体动作更加流畅优雅。动作捕捉需要穿着特殊的紧身衣，布满传感器，每次拍摄都要保持绝对精准的动作。王源后来回忆说，这是他演过最安静却最累的角色，因为每一个微表情都会被放大。这部电影让他深刻理解了表演是一门身体的艺术，也为他打开了奇幻题材的大门。"},
+  drama9:{title:"🏯 长安十二时辰",actors:[{name:"易烊千玺",role:"李必",color:"red"}],intro:"唐朝天宝三年，上元节前夕，长安城陷入危机。少年天才李必年仅二十三岁执掌靖安司，必须在十二个时辰内找出真相，拯救这座百万人口的都城。表面冷静沉稳的他，内心承受着巨大的压力，在时间紧迫、敌暗我明的困境中，他以超凡的智慧和坚定的信念守护着长安的安危。",insight:"这是易烊千玺成年后首部重要作品，也是他演技获得广泛认可的里程碑。李必这个角色极为复杂——年纪轻轻便执掌情报机构，台词量极大且多为半文言。易烊千玺为角色做了大量准备：研读唐代历史、学习古代礼仪、每天提前三小时到片场背诵文言台词。导演曹盾评价他有着超越年龄的沉稳和专注。剧中那场李必在雨中崩溃的戏，易烊千玺在零度气温中反复拍摄，最终呈现出的绝望与坚持让无数观众落泪。李必这个角色不仅让易烊千玺获得了华鼎奖最佳新锐演员，更让业内看到了他作为专业演员的素养，从偶像到演员，他用实力打破了所有偏见。"},
+  drama10:{title:"🎬 少年的你",actors:[{name:"易烊千玺",role:"小北",color:"red"}],intro:"街头少年小北偶然遇见遭受校园霸凌的陈念，两个孤独的灵魂从此相互依靠。小北生活在社会最底层，满身伤痕却拥有最纯粹的情感。他用自己的方式守护陈念，哪怕付出一切代价。在残酷的现实面前，两个少年用最笨拙却最坚定的方式彼此守护，谱写了一曲关于勇气与爱的青春挽歌。",insight:"这是易烊千玺的大银幕处女作，也是他演艺生涯最具突破性的角色。小北是一个生活在社会底层的少年，易烊千玺彻底颠覆了以往的偶像形象——剃寸头、学抽烟、练习街头混混的走路方式。为了更好地融入角色，他在拍摄前独自住在简陋的出租屋中体验生活。电影中那场监狱对视的长镜头，没有一句台词，却用眼神传递了千言万语，被影评人称为年度最动人的表演瞬间。该片最终斩获15.58亿票房，易烊千玺也凭借小北一角获得了金鸡奖最佳男主角提名、百花奖最佳新人奖等多个重量级奖项。这部电影不仅证明了易烊千玺的演技实力，更让他成为了华语影坛最受瞩目的新生代演员。"},
+  drama11:{title:"🌸 送你一朵小红花",actors:[{name:"易烊千玺",role:"韦一航",color:"red"}],intro:"患有脑瘤的少年韦一航，在病友马小远的影响下，从自我封闭走向勇敢面对生活。两个抗癌家庭的故事，笑中带泪，温暖人心。韦一航曾经认为老天爷不喜欢他，但马小远让他看到了生活中被忽略的美好，让他有了与命运抗争的勇气。",insight:"继少年的你之后，易烊千玺再次选择了一个极具挑战性的现实题材角色。韦一航是一个丧到极致的少年——因为疾病，他拒绝与任何人建立联系。易烊千玺精准地捕捉到了癌症患者的复杂心理：对生的渴望、对死的恐惧、对家人的愧疚。为了贴近角色，他减重、学习脑瘤患者的行为特征，甚至去医院与真实患者交流。电影中韦一航雨中告白的场景，他将角色积压已久的情感完全释放，让观众笑中带泪。这部电影不仅取得了14.32亿的票房佳绩，更让无数观众重新审视生命的意义。易烊千玺用韦一航告诉所有人：每一个认真生活的人，都值得一朵小红花。"},
+  karry_m1:{title:"🦅 万里归途",actors:[{name:"王俊凯",role:"成朗",color:"blue"}],intro:"外交部新人成朗随撤侨专机抵达努米亚，原本只是一次普通的随行任务，却因突发战乱被迫滞留危险地带。他从最初面对炮火时的恐惧与手足无措，到在宗大使的带领下逐渐学会冷静应对危机，最终成长为能够独当一面守护同胞的外交官。穿越沙漠、躲避枪林弹雨、在异国他乡寻找失散的同胞，成朗用勇气和智慧完成了从青涩新人到真正外交战士的蜕变。他证明了即使在最绝望的境地，只要心中有信念和责任，就能找到回家的路。",insight:"国庆档票房冠军，王俊凯塑造的外交官形象真实可信。他精准拿捏了成朗从恐惧到坚定的心理转变——初到战乱地区时眼神中的惊慌是真实的，后期面对生死考验时的沉稳也是真实的。与张译的对手戏中他毫不逊色，将年轻一代外交官在危机中的成长刻画得层次分明。拍摄期间他学习阿拉伯语基础对话、了解外交礼仪，甚至向真正的外交官请教撤侨经历。这部电影让观众看到了王俊凯驾驭主旋律大制作的实力，也标志着他在电影领域的成熟。成朗这个角色告诉我们：英雄不是天生的，而是在危难时刻选择挺身而出的普通人。"},
+  karry_m2:{title:"🏠 野孩子",actors:[{name:"王俊凯",role:"马亮",color:"blue"}],intro:"流浪少年马亮在城市边缘艰难求生，一次偶然的机会他捡到了一个被遗弃的婴儿。尽管自己三餐不继、居无定所，马亮却毅然决定收养这个比自己更弱小的生命。两个被世界遗忘的灵魂从此相依为命，在钢筋水泥的丛林中彼此温暖。马亮用捡来的奶粉喂养婴儿，用废纸箱搭建简陋的家，甚至为了给孩子治病不惜冒险。这份超越血缘的守护让马亮从流浪者变成了父亲，也让他在守护他人的过程中找到了自己存在的意义。中秋档票房冠军的成绩证明了这部电影的动人力量。",insight:"王俊凯深入刻画了底层少年的坚韧与温柔。为了更好地诠释马亮，他深入观察流浪者的生活状态，学习他们走路、说话的方式，甚至一度减重让角色更具说服力。马亮身上粗粝的生活质感与内心纯粹的善良形成鲜明对比，王俊凯将这种反差演绎得自然动人。尤其是那场在雨中用身体为婴儿挡雨的戏，没有任何台词却让无数观众泪目。这部电影不仅展现了王俊凯驾驭现实主义题材的出色能力，更让观众看到了边缘群体中闪烁的人性光芒。真正的亲情不在于血缘，而在于选择守护的那一刻。"},
+  karry_m3:{title:"🦔 刺猬",actors:[{name:"王俊凯",role:"周正",color:"blue"}],intro:"周正是个性格古怪的少年，像刺猬一样用尖刺保护柔软的内心。他的行为举止常令人费解，与周围人格格不入，被家人视为问题少年。但在一次意外的家庭旅行中，周正与同样不正常的爷爷被迫同行。两个被社会边缘化的灵魂在旅途中产生了奇妙的化学反应，爷爷的疯癫与周正的孤僻竟成了彼此最好的理解。在荒诞不经的经历中，周正逐渐打开心扉，学会了与家人和解，也学会了接纳不完美的自己。家庭喜剧的外壳下藏着深刻的情感内核。",insight:"王俊凯在荒诞中传递温情，表演自然松弛。他将周正的怪异行为与内心脆弱完美结合——那些看似不可理喻的举动背后，是一个渴望被理解却不知如何表达的灵魂。与葛优的对手戏中，王俊凯展现了年轻演员罕见的从容，两人之间的化学反应让整部电影笑中带泪。周正让我们看到：每个人心中都有一只刺猬，竖起尖刺不过是为了保护最柔软的内心。王俊凯凭借这个角色证明了他在喜剧领域的出色能力，也展现了驾驭复杂情感的能力，与实力派前辈对戏时的自信令人印象深刻。"},
+  karry_m4:{title:"🔬 749局",actors:[{name:"王俊凯",role:"马山",color:"blue"}],intro:"少年马山因一次意外被神秘机构749局招募，这个机构专门调查全国范围内的超自然现象。初入749局的马山充满好奇与恐惧，面对各种无法用科学解释的事件，他必须克服内心的恐惧，用勇气和智慧去揭开真相。从废弃工厂的诡异生物到深山古庙的神秘力量，每一次任务都是生死考验。马山在队友的帮助下逐渐成长，也发现了749局背后隐藏的更大秘密——这个机构本身似乎也藏着不为人知的真相。在宏大的科幻设定中，少年的冒险才刚刚开始。",insight:"特效大片中的亮眼表现，王俊凯将角色的好奇、恐惧与成长演绎得层次分明。科幻题材对演员的想象力要求极高——需要在绿幕前凭空想象怪物和特效场景，王俊凯的表演让观众相信了那个超自然世界的存在。动作戏份亲自上阵，在威亚和爆破场面中展现了敬业态度。虽然是一部商业类型片，但马山这个角色有着完整的人物弧光：从被动接受命运到主动掌控人生，从依赖他人到成为团队核心。王俊凯在宏大的科幻设定中注入了真实的人物情感，让观众在视觉震撼之外也能感受到角色的内心世界。"},
+  karry_m5:{title:"🌉 断·桥",actors:[{name:"王俊凯",role:"孟超",color:"blue"}],intro:"一座断桥下发现了一具被水泥封存多年的尸体，揭开了尘封已久的惊天秘密。生活在社会边缘的少年孟超，为了给被冤枉的父亲洗清冤屈，独自踏上了追寻真相的危险道路。他白天在工地打工，晚上潜入各处搜集证据，游走在法律与道德的灰色地带。随着调查的深入，孟超发现真相远比想象中更加黑暗——牵扯其中的不仅有地方黑恶势力，还有他曾经最信任的人。在绝望与执着的交织中，孟超用生命为代价，撕开了那层掩盖真相的帷幕。",insight:"王俊凯挑战暗黑风格角色，将孟超的绝望与执着演绎得令人心碎。他深入体验底层少年的心理状态，用克制的表演传递出角色内心的汹涌——那双眼睛里既有复仇的火焰，也有对公正的渴望。与影帝王景春的对手戏中毫不逊色，两人的对峙场面张力十足。马思纯饰演的角色与孟超之间的情感线也处理得细腻动人。这部电影让业内看到了王俊凯驾驭文艺片和复杂人物的出色能力，证明了他在演技道路上的持续突破。孟超的悲剧性在于：追求正义的代价是牺牲自己的一切，但他依然义无反顾。"},
+  karry_m6:{title:"🏪 解忧杂货店",actors:[{name:"王俊凯",role:"小波",color:"blue"}],intro:"三个迷路的少年在深夜闯入废弃的解忧杂货店，意外发现了穿越时空的信箱——来自过去的烦恼咨询信源源不断地投递进来。小波是三人中最沉默寡言却心思最细腻的那个，起初他对回信不以为然，却在阅读一封封来信后逐渐被打动。那些来自过去的人们的烦恼——关于梦想、关于爱情、关于家庭——让小波开始反思自己的人生。在帮助他人解决烦恼的过程中，他找到了自己一直逃避的答案，也明白了每个人的人生都是一张互相交织的网，帮助他人其实也是在治愈自己。",insight:"改编自东野圭吾同名小说的奇幻故事，王俊凯将小波的迷惘与成长演绎得细腻动人。小波不善言辞，王俊凯用细微的表情变化和肢体语言传递角色内心的波动——从最初的漠然到逐渐被打动，再到最后的释然与坚定。温暖治愈的氛围中，王俊凯展现了文艺气质和驾驭IP改编作品的能力。电影探讨了一个深刻的命题：帮助他人其实也是在治愈自己。小波通过回信帮助了别人，也在这个过程中找回了自己迷失的方向。这部电影让观众看到了王俊凯在文艺片中的独特气质和表演深度。"},
+  roy_m1:{title:"👨‍👩‍👦 地久天长",actors:[{name:"王源",role:"刘星",color:"green"}],intro:"柏林电影节获奖影片，讲述两个家庭三十年的悲欢离合。王源饰演被收养的养子刘星，他在复杂的家庭关系中挣扎寻找自己的身份认同。养父母对他视如己出，但血缘的缺失始终是刘星心中无法填补的空洞。进入青春期后，叛逆与迷茫交织，他开始质疑自己的归属，与养父母的冲突不断升级。但在一系列变故后，刘星逐渐明白：真正的亲情不在于血缘，而在于三十年来不离不弃的陪伴与付出。那些一起度过的平凡日子，才是地久天长的真谛。",insight:"与老戏骨王景春、咏梅对戏，王源毫不逊色，展现了超越年龄的表演成熟度。刘星这个角色需要表达复杂的情感层次——对养父母既感激又叛逆、对亲生父母既好奇又怨恨，王源用克制的表演将这些矛盾情绪传递得真实动人。那场与咏梅在厨房对峙的戏，他用沉默和眼神表达了千言万语，让观众感受到角色内心的巨大波澜。柏林电影节获奖让国际影坛关注到这位年轻的中国演员，刘星也成为王源从偶像向演员转型的代表角色。真正的亲情是在时间里沉淀的，而不是由血缘决定的。"},
+  roy_m2:{title:"🏠 我和我的家乡",actors:[{name:"王源",role:"小韩老师",color:"green"}],intro:"国庆献礼片回乡之路单元中，王源饰演扎根乡村教育的年轻教师小韩老师。他放弃了城市里的优渥工作，选择回到家乡的贫困山村教书。面对破旧的校舍、匮乏的教学资源和留守儿童们渴望知识的眼神，小韩老师用热情和坚持一点点改变着这片土地。他不仅教孩子们课本知识，更教他们认识世界、勇敢追梦。在毛乌素沙漠的边缘，小韩老师种下的不只是树苗，更是孩子们心中希望的种子。他用行动证明：最伟大的改变往往从最微小的坚持开始。",insight:"温暖朴实的表演风格，王源将乡村教师的坚守与热爱演绎得真挚感人。虽然戏份不算最多，但他用真诚的表演让这个小角色散发出温暖的光芒。小韩老师这个角色与王源本人的社会责任感有着微妙的呼应——他一直以来都积极参与公益事业，关注乡村教育，这种本色让他的表演更加真实可信。电影中那场在黄沙中带领学生植树的戏，王源的眼神中有着坚定与温柔，让观众相信这个人真的愿意为乡村教育奉献一切。小韩老师告诉我们：最伟大的改变往往从最微小的坚持开始。"},
+ 
+  roy_m4:{title:"🌠 孤星计划",actors:[{name:"王源",role:"李一民",color:"green"}],intro:"特殊年代下，一群少年被秘密招募执行一项代号孤星的危险任务。王源饰演的李一民是团队中的关键成员，他表面上是普通学生，实际上却肩负着传递情报的重任。在敌我难分的谍战迷局中，李一民必须时刻保持警惕，任何微小的失误都可能导致整个行动的失败。他在信任与怀疑之间徘徊，在友情与使命之间抉择，每一次选择都可能改变历史的走向。当同伴一个个牺牲，李一民独自扛起了未完成的使命，成为了黑暗中最孤独也最明亮的那颗星。",insight:"谍战悬疑题材的新尝试，角色复杂多变。王源展现了日益成熟的演技和对角色的深刻理解——李一民身上有着超越年龄的沉稳和担当，但王源也演出了角色在极端压力下的脆弱与恐惧，这种真实让观众更能共情。紧张刺激的剧情中，他用细腻的微表情传递角色心理变化，尤其是在面对同伴牺牲时那场无声的崩溃戏，没有任何台词却令人动容。孤星计划是王源演艺生涯中的重要突破，证明了他驾驭类型片的能力。李一民告诉我们：在最黑暗的时刻，总有人愿意成为照亮他人的那颗孤星。"},
+  roy_m5:{title:"☁️ 我看见两朵一样的云",actors:[{name:"王源",role:"阿志",color:"green"}],intro:"2026年上映的文艺片，讲述少年阿志的奇幻旅程与自我寻找。阿志生活在一个灰蒙蒙的工业小镇，日复一日重复着单调的生活。直到某天，他在天空中发现了一朵形状奇特的云，这朵云似乎在向他传递某种信息。从此阿志踏上了追寻另一朵相同的云的旅程，穿越城市的边缘、废弃的工厂、无人的荒野。在这场寻找中，他遇见了形形色色的人，听到了不同的故事，也逐渐明白了自己真正想要的是什么——不是找到那朵云，而是在寻找的过程中找到了自己。",insight:"诗意影像风格，王源以细腻表演刻画了角色的孤独与渴望。阿志这个角色话不多，内心世界却极为丰富，王源用眼神和肢体语言传递了角色在平凡生活中对奇迹的向往。导演称赞王源有着天生的文艺气质，能够将看似简单的角色演出丰富的层次。预告片已引发影迷期待，这部电影标志着他向文艺片领域的深入探索，也展现了他在表演道路上不断突破自我的决心。阿志的故事让我们思考：生活中最珍贵的不是远方，而是在追寻远方的路上遇见的风景和人。"},
+  roy_t1:{title:"🏫 追光的日子",actors:[{name:"王源",role:"高远",color:"green"}],intro:"高考题材剧中，王源饰演心怀音乐梦想的高中生高远。他成绩不算拔尖，在应试教育的压力下显得有些格格不入，但音乐是他生命中永不熄灭的光。面对父母的期望、升学的压力和同龄人的竞争，高远在追梦路上经历了无数挫折——被质疑不务正业、被现实打击得体无完肤、甚至一度想要放弃。但他最终选择坚持自己的热爱，用音乐表达内心的声音，也在这个过程中找到了属于自己的人生方向。王源本色出演音乐少年，兼任音乐策划，将角色对梦想的执着演绎得真实动人，让无数正在迷茫中的年轻观众看到了希望。",insight:"王源把自己对音乐的热爱完全融入了高远这个角色。从弹琴时的专注神情到谈起梦想时眼中的光芒，每一个细节都透着真诚。高远的追梦之旅之所以打动人心，正是因为王源本人也曾走过类似的路——从练习生到歌手，从被质疑到被认可，他知道追梦路上的孤独与坚持意味着什么。剧中那场在空教室里独自弹唱到天亮的戏，王源没有用任何华丽的技巧，只是安静地唱着，却让观众感受到了角色内心最深处的情感。这部剧不仅是高远的追光之旅，也是王源献给所有追梦少年的一封情书。他告诉我们：真正的追光者，终将成为光。"},
+  jackson_m1:{title:"❄️ 长津湖系列",actors:[{name:"易烊千玺",role:"伍万里",color:"red"}],intro:"抗美援朝战争中的长津湖战役，零下四十度的极寒中，中国人民志愿军与装备精良的美军展开了殊死搏斗。易烊千玺饰演的伍万里是一个从江南水乡走出来的野孩子，最初他参军只是为了能让哥哥看得起自己。但在战火与冰雪的洗礼中，这个顽劣少年逐渐成长为真正的战士。他亲眼目睹了战友的牺牲，亲身经历了冻成冰雕连的残酷，也亲手击毙了敌军的指挥官。从逃跑的新兵到坚守阵地的英雄，伍万里的蜕变是整个志愿军精神的缩影。",insight:"打破中国影史多项票房纪录，易烊千玺将伍万里的成长弧光演绎得震撼人心。从最初的顽劣到后来的坚毅，角色的每一步转变都有迹可循——第一次杀人后的恐惧、目睹战友牺牲后的愤怒、最后坚守阵地的平静。与吴京饰演的伍千里之间的兄弟情更是全片的情感核心，两人之间的对手戏张力十足又温情脉脉。在段奕宏、胡军等前辈面前，易烊千玺毫不逊色，用极度真实的表演让观众相信他就是那个从野孩子成长为战士的伍万里。长津湖系列不仅是中国电影的里程碑，也证明了易烊千玺驾驭宏大战争题材的绝对实力。"},
+  jackson_m2:{title:"🔧 奇迹·笨小孩",actors:[{name:"易烊千玺",role:"景浩",color:"red"}],intro:"深圳，一座充满奇迹的城市。景浩是个二十岁的青年，为了给患有先天性心脏病的妹妹筹集手术费，他不得不辍学创业。没有任何背景、没有启动资金、没有人脉关系，景浩唯一拥有的就是不认命的决心。他从电子垃圾中拆解零件，在简陋的出租屋里组装翻新机，带着几个同样被社会边缘化的笨小孩组建了小小的工厂。暴雨中追赶被偷的货车、熬夜赶工到双手颤抖、面对债主上门时的无助——景浩用最笨拙的方式在这个城市里寻找属于自己的奇迹。",insight:"提名金鸡奖最佳男主角，易烊千玺将底层创业者的挣扎与不屈演绎得令人泪目。景浩这个角色与他本人的成长经历有着微妙的呼应——都是从不被看好到用实力证明自己。那场雨中追货的戏成为经典，易烊千玺在暴雨中奔跑、摔倒、爬起来继续追，将角色的绝望与执着演绎到了极致。他用真实质朴的表演让观众相信：平凡人也能创造奇迹。文牧野导演评价他有着不可思议的共情能力，能够将自己完全融入角色。景浩告诉我们：奇迹不是天上掉下来的，而是无数个笨小孩用汗水和泪水浇灌出来的。"},
+  jackson_m3:{title:"🏮 满江红",actors:[{name:"易烊千玺",role:"孙均",color:"red"}],intro:"南宋绍兴年间，岳飞死后四年。秦桧率兵与金国会谈，一群义士潜伏在宰相府邸中，密谋一场惊天刺杀。易烊千玺饰演的亲兵营副统领孙均是整个计划中的关键棋子——他表面上是秦桧的忠诚部下，冷面无情、杀伐果断，实际上却隐藏着不为人知的秘密身份。在迷宫般的宰相府中，各方势力暗流涌动，每个人都有自己的算计和目的。孙均在忠诚与背叛之间游走，每一次抉择都可能改变历史的走向，而他最终的归宿是那首流传千古的满江红。",insight:"获长春电影节最佳男演员奖。张艺谋导演的南宋悬疑喜剧中，易烊千玺展现了驾驭复杂角色的绝对能力。孙均阴鸷与热血并存，冷面形象下藏着滚烫的赤子之心。在沈腾、张译、雷佳音等实力派演员中，易烊千玺毫不逊色，用沉稳克制的表演撑起了角色的双面性。那场最后背诵满江红的戏，他从低声呢喃到慷慨激昂，情感层层递进，让全场观众热血沸腾。张艺谋评价他有着与年龄不符的沉稳。孙均证明了易烊千玺不仅能够驾驭现实主义题材，也能在商业大片中成为中流砥柱。"},
+  jackson_m4:{title:"👤 小小的我",actors:[{name:"易烊千玺",role:"刘春和",color:"red"}],intro:"刘春和患有脑瘫，手脚不受控制地扭曲，说话也含混不清。但他有着一颗比任何人都清醒和坚韧的心。在常人异样的目光中，刘春和努力地生活——学习用扭曲的手指写字、练习清晰地发音、争取属于自己的尊严和权利。他渴望被当作正常人对待，渴望拥有爱情、工作和梦想。在家人和朋友的支持下，刘春和一步步打破身体的枷锁，向世界证明：小小的我也能发出大大的声音。这是一部关于尊严、勇气和不向命运低头的生命赞歌。",insight:"获金鸡奖最佳男主角奖。易烊千玺的表演达到了令人震撼的新高度——他花了数月时间研究脑瘫患者的行为特征，学习如何控制身体呈现真实的痉挛和扭曲。那些看似简单的动作——喝水、写字、走路——对于刘春和来说都是巨大的挑战，易烊千玺将这些细节演绎得极度真实。更令人动容的是他通过眼神传递的情感：渴望被理解的期盼、遭受歧视时的受伤、获得认可时的喜悦。评委评价他的表演具有灵魂的穿透力。刘春和让易烊千玺跻身华语影坛最顶尖演员的行列。每一个认真生活的小小的我，都值得被这个世界看见。"},
+  jackson_t1:{title:"🔥 热血同行",actors:[{name:"易烊千玺",role:"阿易",color:"red"}],intro:"清末民初的热血青春剧中，易烊千玺饰演身世神秘的少年阿易。他出身底层，从小在江湖中摸爬滚打，练就了一身过硬的功夫和机敏的头脑。在乱世之中，阿易怀揣着追寻正义的理想，加入了艳势番这个神秘组织，与一群志同道合的少年并肩作战。从街头混混到热血战士，阿易的成长之路充满了血与火的考验。他见证了时代的动荡、权力的腐败，也看到了底层百姓的苦难，逐渐从一个只为自己活着的少年成长为心怀家国的热血青年。打戏亲自上阵，动作干净利落，展现了易烊千玺在武打动作上的出色能力。",insight:"易烊千玺在热血同行中展现了全面的表演实力。阿易这个角色从前期的不羁浪子到后期的坚定战士，转变幅度极大，易烊千玺将每个阶段的心理变化都拿捏得精准到位。打戏方面，他亲自上阵完成了大量高难度动作，拳拳到肉的实战风格让观众看得热血沸腾。情感戏方面，阿易与同伴之间的兄弟情、与爱人之间的隐忍深情，都被他演绎得细腻动人。那场在雨中挥拳怒吼的戏，将角色积压已久的愤怒与不甘完全爆发，令人震撼。这部剧证明了易烊千玺驾驭年代剧和动作戏的出色能力，也为他在演员道路上的全面性增添了浓墨重彩的一笔。阿易告诉我们：真正的热血，是为了信仰和正义甘愿付出一切。"},
+  jackson_t2:{title:"🌸 思美人",actors:[{name:"易烊千玺",role:"少年屈原",color:"red"}],intro:"思美人中，易烊千玺饰演少年时期的爱国诗人屈原。彼时的屈原尚未经历放逐与国破之痛，还是一个意气风发、才华横溢的楚国贵族少年。他饱读诗书、出口成章，在楚国的宫廷中崭露头角，用诗歌表达对国家的热爱和对理想的追求。少年屈原身上有着读书人的清高与傲骨，也有着少年人特有的热血与浪漫。他心系百姓疾苦，敢于在朝堂上直言进谏，与权贵据理力争。虽然年纪尚轻，但忧国忧民的种子已经在他心中生根发芽，为他日后成为伟大的爱国诗人埋下了伏笔。古装造型惊艳，将少年屈原的风骨与才情演绎得恰到好处。",insight:"易烊千玺为少年屈原注入了独特的青春气息，让这个历史人物焕发出新的生命力。他将屈原的少年时代演绎得既风雅又热血——吟诗时的从容优雅与朝堂上的慷慨激昂形成了鲜明对比，展现了角色的多面性。古装造型下，易烊千玺的气质与角色高度契合，长身玉立、眉眼如画，一颦一笑都透着贵族少年的风骨。虽然戏份不算最多，但他用精准的表演让少年屈原这个角色立体生动，让观众看到了一个不一样的屈原——不是课本上那个苍老的爱国诗人，而是一个曾经历青春、怀揣梦想的热血少年。这部剧展现了他驾驭古装角色的能力和对历史人物的深刻理解，也为他后续的古装作品积累了宝贵经验。"}
+};
+
+function openDramaModal(dramaId) {
+  var data = dramaDetails[dramaId];
+  if (!data) return;
+  var actorsHTML = '';
+  for (var i = 0; i < data.actors.length; i++) {
+    var a = data.actors[i];
+    actorsHTML += '<span style="display:inline-block;padding:4px 12px;border-radius:20px;font-size:0.8rem;font-weight:bold;margin:4px;background:' + (a.color==='blue'?'#D6EAF8':a.color==='green'?'#D5F5E3':'#FADBD8') + ';color:' + (a.color==='blue'?'#2471A3':a.color==='green'?'#1E8449':'#C0392B') + ';">' + a.name + ' · ' + a.role + '</span>';
+  }
+  var modal = document.getElementById('dramaModal');
+  var content = document.getElementById('dramaModalContent');
+  content.innerHTML = '<button class="modal-close" onclick="closeDramaModal()">×</button><h2>' + data.title + '</h2><div style="margin:10px 0;">' + actorsHTML + '</div><h3 style="color:#c25a2b;margin-top:15px;">📖 剧情简介</h3><p style="line-height:1.8;">' + data.intro + '</p><h3 style="color:#c25a2b;margin-top:15px;">💡 深度感悟</h3><p style="line-height:1.8;">' + data.insight + '</p>';
+  modal.classList.add('active');
+}
+function closeDramaModal() { document.getElementById('dramaModal').classList.remove('active'); }
+document.getElementById('dramaModal').addEventListener('click', function(e) { if (e.target === this) closeDramaModal(); });
+
+var wallpaperImages;
+try { wallpaperImages = JSON.parse(localStorage.getItem('sliderImages')); } catch(e) { wallpaperImages = null; }
+if (!wallpaperImages || !wallpaperImages.length) { wallpaperImages = ["./daohanglan1.jpg", "./daohanglan2.jpg", "./daohanglan3.jpg", "./daohanglan4.jpg", "./daohanglan5.jpg"]; }
+var currentWallpaperIndex = 0, wallpaperTimer = null;
+function renderWallpaper() {
+  var container = document.getElementById('sliderContainer'), dotsContainer = document.getElementById('sliderDots');
+  if (!container) return;
+  container.innerHTML = ''; dotsContainer.innerHTML = '';
+  for (var i = 0; i < wallpaperImages.length; i++) {
+    var slide = document.createElement('div'); slide.className = 'slide-item' + (i === currentWallpaperIndex ? ' active' : ''); slide.style.backgroundImage = "url('" + wallpaperImages[i] + "')"; container.appendChild(slide);
+    var dot = document.createElement('div'); dot.className = 'dot' + (i === currentWallpaperIndex ? ' active' : '');
+    (function(idx) { dot.addEventListener('click', function() { stopWallpaperAutoSlide(); goToWallpaperSlide(idx); startWallpaperAutoSlide(); }); })(i);
+    dotsContainer.appendChild(dot);
+  }
+}
+function goToWallpaperSlide(index) { var slides = document.querySelectorAll('#sliderContainer .slide-item'), dots = document.querySelectorAll('#sliderDots .dot'); if (!slides.length) return; if (index >= slides.length) index = 0; if (index < 0) index = slides.length - 1; for (var i = 0; i < slides.length; i++) { slides[i].classList.toggle('active', i === index); dots[i].classList.toggle('active', i === index); } currentWallpaperIndex = index; }
+function nextWallpaperSlide() { if (wallpaperImages.length) goToWallpaperSlide((currentWallpaperIndex + 1) % wallpaperImages.length); }
+function startWallpaperAutoSlide() { stopWallpaperAutoSlide(); if (wallpaperImages.length > 1) wallpaperTimer = setInterval(nextWallpaperSlide, 2000); }
+function stopWallpaperAutoSlide() { if (wallpaperTimer) { clearInterval(wallpaperTimer); wallpaperTimer = null; } }
+renderWallpaper(); startWallpaperAutoSlide();
+var heroWallpaper = document.querySelector('.hero-wallpaper');
+if (heroWallpaper) { heroWallpaper.addEventListener('mouseenter', stopWallpaperAutoSlide); heroWallpaper.addEventListener('mouseleave', startWallpaperAutoSlide); }
+
+var navBtns = document.querySelectorAll('.nav-links a[data-page]');
+for (var i = 0; i < navBtns.length; i++) { navBtns[i].addEventListener('click', function(e) { e.preventDefault(); var pageId = this.getAttribute('data-page'); var pages = document.querySelectorAll('.page'); for (var j = 0; j < pages.length; j++) { pages[j].classList.remove('active'); } document.getElementById('page-' + pageId).classList.add('active'); for (var k = 0; k < navBtns.length; k++) { navBtns[k].classList.remove('active'); } this.classList.add('active'); if (pageId === 'characters') renderCharacters('karry_all'); }); }
+
+var galleryItems = [
+  './jingxuantupian1.jpg',
+  './jingxuantupian2.png',
+  './jingxuantupian3.jpg',
+  './jingxuantupian4.jpg',
+  './jingxuantupian5.jpg',
+  './jingxuantupian6.jpg',
+  './jingxuantupian7.jpg',
+  './jingxuantupian8.jpg',
+
+  './jingxuantupian10.jpg',
+
+    './jingxuantupian17.jpg',
+  './jingxuantupian18.jpg',
+  './jingxuantupian19.jpg',
+  './jingxuantupian20.jpg',
+  './jingxuantupian21.jpg',
+  './jingxuantupian22.jpg',
+  './jingxuantupian23.jpg',
+  './jingxuantupian24.jpg',
+  './jingxuantupian25.jpg',
+  './jingxuantupian26.jpg',
+  './jingxuantupian28.jpg',
+  './jingxuantupian30.jpg',
+  './jingxuantupian32.jpg',
+  './jingxuantupian33.jpg',
+  './jingxuantupian34.jpg',
+  './jingxuantupian36.jpg',
+  './jingxuantupian37.jpg',
+  './jingxuantupian38.jpg'
+];
+
+var galleryGrid = document.getElementById('galleryScrollGrid');
+if (galleryGrid) {
+  var gHTML = '';
+  for (var i = 0; i < galleryItems.length; i++) {
+    gHTML += '<div class="gallery-item" style="background-image: url(\'' + galleryItems[i] + '\');"></div>';
+  }
+  galleryGrid.innerHTML = gHTML;
+}
+
+var galleryAutoTimer = null;
+function startGalleryAutoSlide() {
+  stopGalleryAutoSlide();
+  var grid = document.getElementById('galleryScrollGrid');
+  if (!grid || galleryItems.length <= 1) return;
+  galleryAutoTimer = setInterval(function() {
+    var maxScroll = grid.scrollWidth - grid.clientWidth;
+    if (grid.scrollLeft >= maxScroll - 10) {
+      grid.scrollTo({ left: 0, behavior: 'smooth' });
+    } else {
+      grid.scrollBy({ left: 220, behavior: 'smooth' });
+    }
+  }, 1250);
+}
+function stopGalleryAutoSlide() { if (galleryAutoTimer) { clearInterval(galleryAutoTimer); galleryAutoTimer = null; } }
+startGalleryAutoSlide();
+if (galleryGrid) { galleryGrid.addEventListener('mouseenter', stopGalleryAutoSlide); galleryGrid.addEventListener('mouseleave', startGalleryAutoSlide); }
+
+var videoItems = [{ title: "我们的少年时代", src: "./jingxuanshipin1.mp4" },{ title: "超少年密码", src: "./jingxuanshipin2.mp4" },{ title: "野孩子", src: "./jingxuanshipin3.mp4" },{ title: "追光的日子", src: "./jingxuanshipin4.mp4" },{ title: "少年的你", src: "./jingxuanshipin5.mp4" }];
+var videoGrid = document.getElementById('videoScrollGrid');
+if (videoGrid) { var vHTML = ''; for (var i = 0; i < videoItems.length; i++) { var item = videoItems[i]; vHTML += '<div class="video-item"><div style="font-size:1rem;margin-bottom:8px;">' + item.title + '</div><video controls style="width:100%;height:100%;border-radius:1rem;"><source src="' + item.src + '" type="video/mp4"></video></div>'; } videoGrid.innerHTML = vHTML; }
+
+function bindScrollButtons(prevId, nextId, gridId) { var prev = document.getElementById(prevId), next = document.getElementById(nextId), grid = document.getElementById(gridId); if (!prev || !next || !grid) return; prev.addEventListener('click', function() { grid.scrollBy({ left: -240, behavior: 'smooth' }); }); next.addEventListener('click', function() { grid.scrollBy({ left: 240, behavior: 'smooth' }); }); }
+bindScrollButtons('prevGalleryBtn', 'nextGalleryBtn', 'galleryScrollGrid');
+
+// 视频按钮：每次滑动一个视频的宽度
+var prevVideoBtn = document.getElementById('prevVideoBtn');
+var nextVideoBtn = document.getElementById('nextVideoBtn');
+var videoGrid = document.getElementById('videoScrollGrid');
+
+if (prevVideoBtn && nextVideoBtn && videoGrid) {
+  prevVideoBtn.addEventListener('click', function() {
+    var videoWidth = videoGrid.querySelector('.video-item').offsetWidth + 16; // 16是gap间距
+    videoGrid.scrollBy({ left: -videoWidth, behavior: 'smooth' });
+  });
+  nextVideoBtn.addEventListener('click', function() {
+    var videoWidth = videoGrid.querySelector('.video-item').offsetWidth + 16;
+    videoGrid.scrollBy({ left: videoWidth, behavior: 'smooth' });
+  });
+}
+
+function updateUIForUser() { var currentUser = getCurrentUser(); var avatar = document.getElementById('userAvatarSmall'), name = document.getElementById('userDisplayName'), btn = document.getElementById('loginToggleBtn'); if (currentUser) { if (avatar) { avatar.src = currentUser.avatar || DEFAULT_AVATAR; avatar.style.display = 'inline-block'; } if (name) name.textContent = currentUser.nickname || currentUser.username; if (btn) btn.textContent = '退出'; } else { if (avatar) avatar.style.display = 'none'; if (name) name.textContent = ''; if (btn) btn.textContent = '登录'; } }
+document.getElementById('loginToggleBtn').addEventListener('click', function() { if (getCurrentUser()) { localStorage.removeItem(STORAGE_CURRENT_USER); updateUIForUser(); alert('已退出登录'); } else window.location.href = 'login.html'; });
+document.getElementById('userAvatarSmall').addEventListener('click', function() { if (getCurrentUser()) openProfileModal(); else window.location.href = 'login.html'; });
+document.getElementById('userDisplayName').addEventListener('click', function() { if (getCurrentUser()) openProfileModal(); else window.location.href = 'login.html'; });
+function openProfileModal() { var user = getCurrentUser(); if (!user) return; document.getElementById('profileAvatar').src = user.avatar || DEFAULT_AVATAR; document.getElementById('profileNickname').value = user.nickname || user.username; document.getElementById('profileModal').classList.remove('hidden'); }
+document.getElementById('closeProfileBtn').addEventListener('click', function() { document.getElementById('profileModal').classList.add('hidden'); });
+document.getElementById('cancelProfileBtn').addEventListener('click', function() { document.getElementById('profileModal').classList.add('hidden'); });
+document.getElementById('profileAvatar').addEventListener('click', function() { document.getElementById('profileAvatarInput').click(); });
+document.getElementById('profileAvatarInput').addEventListener('change', function(e) { var file = e.target.files[0]; if (file && file.type.startsWith('image/')) { var reader = new FileReader(); reader.onload = function(ev) { document.getElementById('profileAvatar').src = ev.target.result; }; reader.readAsDataURL(file); } });
+document.getElementById('saveProfileBtn').addEventListener('click', function() { var user = getCurrentUser(); if (!user) return; var newNickname = document.getElementById('profileNickname').value.trim(); var newAvatar = document.getElementById('profileAvatar').src; if (!newNickname) { alert('昵称不能为空'); return; } var userKey = STORAGE_USERS_PREFIX + user.username; var userData = JSON.parse(localStorage.getItem(userKey)); if (userData) { userData.nickname = newNickname; userData.avatar = newAvatar; localStorage.setItem(userKey, JSON.stringify(userData)); } var session = { username: user.username, avatar: newAvatar, nickname: newNickname, loginTime: Date.now() }; localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify(session)); document.getElementById('profileModal').classList.add('hidden'); updateUIForUser(); alert('资料修改成功！'); });
+
+updateUIForUser();
+renderCharacters('karry_all');
+(function() { var allUsers = getAllUsernames(); if (!allUsers.includes('admin')) { var adminUser = { username: 'admin', password: '123', avatar: DEFAULT_AVATAR, nickname: '管理员', createdAt: new Date().toISOString() }; localStorage.setItem(STORAGE_USERS_PREFIX + 'admin', JSON.stringify(adminUser)); allUsers.push('admin'); saveAllUsernames(allUsers); } if (!allUsers.includes('邬童粉丝')) { var fanUser = { username: '邬童粉丝', password: '123456', avatar: DEFAULT_AVATAR, nickname: '邬童粉丝', createdAt: new Date().toISOString() }; localStorage.setItem(STORAGE_USERS_PREFIX + '邬童粉丝', JSON.stringify(fanUser)); allUsers.push('邬童粉丝'); saveAllUsernames(allUsers); } })();
+console.log('🎭 TFBOYS影视站 | 独立角色头像版 | admin/123');
+</script>
+</body>
+</html>

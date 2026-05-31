@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>星光文娱馆 · 实绩中心 | 艺人荣誉殿堂</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-page: #f8f9fc; --bg-card: #ffffff; --text-main: #1e293b;
+            --text-muted: #475569; --border-light: #e2e8f0; --accent-gold: #c9a53b;
+            --accent-gold-light: #f5e7c8; --accent-red: #e74c3c; --nav-bg: rgba(255,255,255,0.92);
+            --shadow-sm: 0 10px 25px -5px rgba(0,0,0,0.05); --shadow-hover: 0 20px 30px -12px rgba(0,0,0,0.15);
+        }
+        body.dark {
+            --bg-page: #0f172a; --bg-card: #1e293b; --text-main: #f1f5f9;
+            --text-muted: #cbd5e1; --border-light: #334155; --accent-gold: #eab308;
+            --accent-gold-light: #2d2a1e; --nav-bg: rgba(15,23,42,0.95);
+        }
+        body { font-family: 'Inter', system-ui, sans-serif; background-color: var(--bg-page); color: var(--text-main); transition: all 0.3s ease; }
+        .navbar {
+            background: var(--nav-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-light);
+            position: sticky; top: 0; z-index: 100; padding: 0.8rem 2rem;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+        }
+        .logo-area h2 { font-size: 1.6rem; background: linear-gradient(135deg, var(--accent-gold), #b8860b, var(--accent-red)); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        .logo-area p { font-size: 0.75rem; color: var(--text-muted); }
+        .nav-links { display: flex; gap: 1.8rem; align-items: center; flex-wrap: wrap; }
+        .nav-links a { text-decoration: none; font-weight: 600; color: var(--text-main); padding: 0.4rem 0; border-bottom: 2px solid transparent; transition: 0.2s; }
+        .nav-links a:hover, .nav-links a.active { border-bottom-color: var(--accent-gold); color: var(--accent-gold); }
+        .theme-toggle { background: #e2e8f0; border: none; border-radius: 40px; padding: 0.4rem 1rem; cursor: pointer; font-weight: 500; color: var(--text-main); }
+        body.dark .theme-toggle { background: #334155; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+        .carousel-section { margin: 2rem 0 3rem; border-radius: 28px; overflow: hidden; box-shadow: var(--shadow-sm); position: relative; }
+        .carousel-container { position: relative; width: 100%; aspect-ratio: 16 / 7; min-height: 320px; background: #1a1a2e; }
+        .carousel-slide { position: absolute; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s ease-in-out; background-size: cover; background-position: center 30%; display: flex; align-items: flex-end; justify-content: flex-start; }
+        .carousel-slide.active { opacity: 1; z-index: 2; }
+        .carousel-slide::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 50%; background: linear-gradient(to top, rgba(0,0,0,0.7), transparent); pointer-events: none; }
+        .carousel-caption { position: relative; z-index: 10; padding: 1.5rem; color: white; max-width: 60%; }
+        .carousel-caption h2 { font-size: 2rem; margin-bottom: 0.5rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .carousel-caption p { font-size: 1rem; opacity: 0.9; }
+        .carousel-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.5); border: none; color: white; font-size: 1.8rem; padding: 0.4rem 1rem; cursor: pointer; z-index: 20; border-radius: 30px; transition: 0.2s; }
+        .carousel-btn:hover { background: var(--accent-gold); color: #000; }
+        .btn-prev { left: 16px; } .btn-next { right: 16px; }
+        .dots { position: absolute; bottom: 16px; right: 20px; display: flex; gap: 10px; z-index: 20; }
+        .dot { width: 10px; height: 10px; background: rgba(255,255,255,0.6); border-radius: 50%; cursor: pointer; transition: 0.2s; }
+        .dot.active-dot { background: var(--accent-gold); transform: scale(1.2); }
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1rem 0 2rem; justify-content: center; }
+        .filter-btn { background: #e2e8f0; border: none; padding: 0.5rem 1.2rem; border-radius: 40px; font-weight: 500; cursor: pointer; transition: 0.2s; color: var(--text-main); }
+        body.dark .filter-btn { background: #334155; }
+        .filter-btn.active-filter { background: var(--accent-gold); color: #1e293b; }
+        .artists-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; margin: 2rem 0; }
+        .artist-card { background: var(--bg-card); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); transition: all 0.3s ease; cursor: pointer; }
+        .artist-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); border-color: var(--accent-gold); }
+        .card-img { width: 100%; height: 250px; object-fit: cover; transition: transform 0.4s; }
+        .artist-card:hover .card-img { transform: scale(1.02); }
+        .card-info { padding: 1.2rem; }
+        .card-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; margin-bottom: 0.5rem; }
+        .card-name { font-size: 1.4rem; font-weight: 700; }
+        .card-category { font-size: 0.7rem; background: var(--accent-gold-light); padding: 0.2rem 0.6rem; border-radius: 40px; }
+        .card-bio { color: var(--text-muted); font-size: 0.85rem; margin: 0.5rem 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .achievement-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; }
+        .badge { background: var(--accent-gold-light); padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; }
+        .detail-btn { background: none; border: 1px solid var(--border-light); padding: 0.4rem 1rem; border-radius: 30px; font-size: 0.8rem; cursor: pointer; transition: 0.2s; color: var(--text-main); margin-top: 0.5rem; width: 100%; }
+        .detail-btn:hover { background: var(--accent-gold); border-color: var(--accent-gold); color: #1e293b; }
+        .footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border-light); color: var(--text-muted); font-size: 0.8rem; margin-top: 2rem; }
+        @media (max-width: 700px) { .navbar { flex-direction: column; gap: 10px; } .container { padding: 0 1rem; } .carousel-caption h2 { font-size: 1.2rem; } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo-area"><h2>✨ 星光文娱馆</h2><p>实绩·影视·音乐·星光交汇</p></div>
+    <div class="nav-links">
+        <a href="./index.html">🏠 首页</a>
+        <a href="./shiji.html" class="active">⭐ 实绩中心</a>
+        <a href="./longying/index.html">🎬 影视集</a>
+        <a href="./singer.html">🎵 歌手库</a>
+    </div>
+    <button class="theme-toggle" id="themeToggleBtn">🌙 暗黑模式</button>
+</nav>
+
+<main>
+    <div class="container">
+        <div class="carousel-section"><div class="carousel-container" id="carouselContainer">
+            <button class="carousel-btn btn-prev" id="prevBtn">‹</button>
+            <button class="carousel-btn btn-next" id="nextBtn">›</button>
+            <div class="dots" id="dotsContainer"></div>
+        </div></div>
+        <div class="filter-bar" id="filterBar">
+            <button class="filter-btn active-filter" data-filter="all">🌟 全部</button>
+            <button class="filter-btn" data-filter="actor">🎬 演员</button>
+            <button class="filter-btn" data-filter="singer">🎵 歌手</button>
+            <button class="filter-btn" data-filter="group">👥 团体</button>
+        </div>
+        <div class="artists-grid" id="artistsGrid"></div>
+    </div>
+    <div class="footer"><p>星光文娱馆 · 实绩中心 | 点击卡片查看艺人详细荣誉 | 支持明暗模式切换</p></div>
+</main>
+
+<script>
+    // ==================== 艺人数据（所有头像已改为本地路径）====================
+    const artistsData = [
+        { id: "yiyangqianxi", name: "易烊千玺", category: "actor", categoryName: "演员 / 歌手", avatar: "images/易烊千玺/易烊千玺头像.jpg", bio: "TFBOYS成员，00后实力派演员，主演电影票房破百亿，金像奖最佳新演员，2025年金鸡奖影帝", highlights: ["金鸡影帝", "金像奖", "百亿票房", "九登春晚"] },
+        { id: "wangjunkai", name: "王俊凯", category: "actor", categoryName: "演员 / 歌手", avatar: "images/王俊凯/王俊凯头像.jpg", bio: "TFBOYS队长，北京电影学院毕业，演技与唱功俱佳", highlights: ["北影毕业", "演技突破", "公益大使"] },
+        { id: "wangyuan", name: "王源", category: "singer", categoryName: "唱作人 / 演员", avatar: "images/王源/王源头像.jpg", bio: "TFBOYS成员，伯克利音乐学院，原创音乐人，原创歌曲49首，4张原创专辑，鸟巢最年轻连开歌手", highlights: ["原创音乐人", "4张原创专辑", "鸟巢连开", "国际MV大奖"] },
+        { id: "shidaishaonian", name: "时代少年团", category: "group", categoryName: "偶像团体", avatar: "images/时代少年团/时代少年团头像.jpg", bio: "内娱新生代顶流团体，七人七色，舞台王者", highlights: ["年度最佳团体", "演唱会秒罄", "国民代言"] },
+        { id: "zhangyixing", name: "张艺兴", category: "singer", categoryName: "歌手 / 演员", avatar: "images/张艺兴/张艺兴头像.jpg", bio: "EXO成员，全能艺人，染色体娱乐集团CEO", highlights: ["全能艺人", "制作人", "染色体CEO"] },
+        { id: "zhaoliying", name: "赵丽颖", category: "actor", categoryName: "实力演员", avatar: "images/赵丽颖/赵丽颖头像.jpg", bio: "国民女神，金鹰奖、白玉兰奖双料视后", highlights: ["金鹰视后", "白玉兰视后", "收视女王"] },
+        { id: "sunli", name: "孙俪", category: "actor", categoryName: "实力演员", avatar: "images/孙俪/孙俪头像.jpg", bio: "白玉兰奖、金鹰奖双料视后，《甄嬛传》封神", highlights: ["白玉兰视后", "金鹰视后", "甄嬛传"] },
+        { id: "zhangyi", name: "张译", category: "actor", categoryName: "实力演员", avatar: "images/张译/张译头像.jpg", bio: "金鸡奖、白玉兰奖双料影帝，百亿票房演员", highlights: ["金鸡影帝", "白玉兰视帝", "百亿票房"] },
+        { id: "tfboys", name: "TFBOYS", category: "group", categoryName: "偶像团体", avatar: "images/TFBOYS/TFBOYS头像 (1).jpg", bio: "王俊凯、王源、易烊千玺，内娱偶像天花板", highlights: ["十年顶流", "春晚常客", "现象级组合"] },
+        { id: "dilireba", name: "迪丽热巴", category: "actor", categoryName: "演员", avatar: "images/迪丽热巴/迪丽热巴实绩图 (5).jpg", bio: "当红女演员，金鹰视后", highlights: ["金鹰视后", "顶流女星"] },
+        { id: "songjia", name: "宋佳", category: "actor", categoryName: "实力演员", avatar: "images/宋佳/宋佳头像 (2).jpg", bio: "白玉兰奖、金鸡奖双料影后", highlights: ["金鸡影后", "白玉兰视后"] },
+        { id: "yangmi", name: "杨幂", category: "actor", categoryName: "演员 / 歌手", avatar: "images/杨幂/杨幂头像 (3).jpg", bio: "顶流女星，嘉行传媒老板", highlights: ["顶流女星", "收视女王"] },
+        { id: "dengchao", name: "邓超", category: "actor", categoryName: "演员 / 导演", avatar: "images/邓超/邓超实绩图 (1).jpg", bio: "金鸡奖影帝，百亿票房演员", highlights: ["金鸡影帝", "百亿票房"] },
+        { id: "shengteng", name: "沈腾", category: "actor", categoryName: "喜剧演员", avatar: "images/沈腾/沈腾头像 (2).jpg", bio: "百亿票房喜剧之王，开心麻花台柱", highlights: ["喜剧之王", "百亿票房"] },
+        { id: "zhoushen", name: "周深", category: "singer", categoryName: "歌手", avatar: "images/周深/周深头像 (1).jpg", bio: "天籁之音，OST大魔王", highlights: ["天籁之音", "OST大魔王"] }
+    ];
+
+   const carouselItems = [
+    { img: "images/轮播 (2).jpg", name: "易烊千玺", desc: "最年轻金鸡奖影帝 · 百亿票房演员" },
+    { img: "images/轮播 (1).jpg", name: "王源", desc: "原创音乐人 · 鸟巢最年轻连开" },
+    { img: "images/轮播 (6).jpg", name: "张艺兴", desc: "全能艺人 · 染色体CEO" },
+    { img: "images/轮播 (8).jpg", name: "TFBOYS", desc: "十年顶流 · 吉尼斯纪录" },
+    { img: "images/轮播 (7).jpg", name: "赵丽颖", desc: "实绩八五花第一视后" },
+    { img: "images/轮播 (4).jpg", name: "杨幂", desc: "十年顶流，实绩拉满" },
+    { img: "images/轮播 (3).jpg", name: "时代少年团", desc: "新生代顶流 · 舞台王者" }
+];
+
+    let currentFilter = "all", isDark = false, currentSlide = 0, slides = [], autoInterval;
+    const gridContainer = document.getElementById('artistsGrid'), filterBtns = document.querySelectorAll('.filter-btn'), themeBtn = document.getElementById('themeToggleBtn');
+
+    function goToDetail(artistId) { window.location.href = `detail.html?id=${artistId}`; }
+    function renderGrid() {
+        let filtered = currentFilter === "all" ? artistsData : artistsData.filter(artist => artist.category === currentFilter);
+        if (filtered.length === 0) { gridContainer.innerHTML = `<div style="text-align:center; padding:3rem;">暂无此类艺人数据 🎭</div>`; return; }
+        gridContainer.innerHTML = filtered.map(artist => `
+            <div class="artist-card" data-id="${artist.id}">
+                <img class="card-img" src="${artist.avatar}" alt="${artist.name}" loading="lazy" onerror="this.src='https://picsum.photos/400/300'">
+                <div class="card-info">
+                    <div class="card-header"><span class="card-name">${artist.name}</span><span class="card-category">${artist.categoryName}</span></div>
+                    <div class="card-bio">${artist.bio}</div>
+                    <div class="achievement-badges">${artist.highlights.map(h => `<span class="badge">🏆 ${h}</span>`).join('')}</div>
+                    <button class="detail-btn" data-id="${artist.id}">📜 查看详细实绩 →</button>
+                </div>
+            </div>
+        `).join('');
+        document.querySelectorAll('.detail-btn').forEach(btn => { btn.addEventListener('click', (e) => { e.stopPropagation(); goToDetail(btn.getAttribute('data-id')); }); });
+        document.querySelectorAll('.artist-card').forEach(card => { card.addEventListener('click', (e) => { if (!e.target.classList.contains('detail-btn')) goToDetail(card.getAttribute('data-id')); }); });
+    }
+    function setFilter(filter) { currentFilter = filter; filterBtns.forEach(btn => { btn.classList.toggle('active-filter', btn.getAttribute('data-filter') === filter); }); renderGrid(); }
+    function toggleTheme() { isDark = !isDark; document.body.classList.toggle('dark', isDark); themeBtn.innerHTML = isDark ? '☀️ 明亮模式' : '🌙 暗黑模式'; }
+    function initCarousel() {
+        const container = document.getElementById('carouselContainer'), dotsContainer = document.getElementById('dotsContainer');
+        document.querySelectorAll('.carousel-slide').forEach(s => s.remove());
+        carouselItems.forEach((item, idx) => {
+            const slideDiv = document.createElement('div');
+            slideDiv.className = 'carousel-slide' + (idx === 0 ? ' active' : '');
+            slideDiv.style.backgroundImage = `url('${item.img}')`;
+            slideDiv.style.backgroundSize = 'cover';
+            slideDiv.style.backgroundPosition = 'center 30%';
+            slideDiv.innerHTML = `<div class="carousel-caption"><h2>${item.name}</h2><p>${item.desc}</p></div>`;
+            container.appendChild(slideDiv);
+        });
+        slides = document.querySelectorAll('.carousel-slide');
+        dotsContainer.innerHTML = '';
+        carouselItems.forEach((_, idx) => { const dot = document.createElement('div'); dot.classList.add('dot'); if (idx === 0) dot.classList.add('active-dot'); dot.addEventListener('click', () => goToSlide(idx)); dotsContainer.appendChild(dot); });
+        startAutoPlay();
+        document.getElementById('prevBtn').onclick = () => { changeSlide(-1); resetAutoPlay(); };
+        document.getElementById('nextBtn').onclick = () => { changeSlide(1); resetAutoPlay(); };
+    }
+    function updateDots() { document.querySelectorAll('.dot').forEach((dot, idx) => dot.classList.toggle('active-dot', idx === currentSlide)); }
+    function goToSlide(index) { if (!slides.length) return; slides[currentSlide].classList.remove('active'); currentSlide = (index + slides.length) % slides.length; slides[currentSlide].classList.add('active'); updateDots(); }
+    function changeSlide(direction) { goToSlide(currentSlide + direction); }
+    function startAutoPlay() { if (autoInterval) clearInterval(autoInterval); autoInterval = setInterval(() => changeSlide(1), 5000); }
+    function resetAutoPlay() { if (autoInterval) clearInterval(autoInterval); autoInterval = setInterval(() => changeSlide(1), 5000); }
+    filterBtns.forEach(btn => btn.addEventListener('click', () => setFilter(btn.getAttribute('data-filter'))));
+    themeBtn.addEventListener('click', toggleTheme);
+    initCarousel();
+    setFilter('all');
+</script>
+</body>
+</html>

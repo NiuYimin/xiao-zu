@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=1.0, minimum-scale=0.8">
+  <title>登录注册 · TFBOYS影视站</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-image: url('./wangyedabeijing.jpg');
+      background-attachment: fixed;
+      background-position: center top;
+      background-repeat: no-repeat;
+      background-size: cover;
+      font-family: 'PingFang SC', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      margin: 0;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(255, 243, 224, 0.88);
+      backdrop-filter: blur(6px);
+      z-index: -1;
+    }
+    .login-container {
+      width: 750px;
+      max-width: 92vw;
+      background: linear-gradient(145deg, #fff9f2 0%, #ffeed9 100%);
+      border-radius: 2.5rem;
+      overflow: hidden;
+      box-shadow: 0 30px 55px rgba(180, 100, 30, 0.25);
+      display: flex;
+      flex-wrap: wrap;
+      position: relative;
+      border: 1px solid rgba(255, 200, 140, 0.5);
+    }
+    .mascot-side {
+      width: 35%;
+      background: linear-gradient(160deg, #4A90D9, #5CB85C, #E74C3C);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 18px;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .mascot-side::before {
+      content: "🎭";
+      font-size: 150px;
+      position: absolute;
+      bottom: -35px; left: -35px;
+      opacity: 0.15;
+      transform: rotate(-15deg);
+    }
+    .mascot-side::after {
+      content: "🎬";
+      font-size: 110px;
+      position: absolute;
+      top: -25px; right: -25px;
+      opacity: 0.1;
+    }
+    .mascot-avatars {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+    .mascot-avatars img {
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255,255,255,0.8);
+      background: #ffdbb5;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+    .mascot-side h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 2px;
+      position: relative;
+      z-index: 2;
+    }
+    .mascot-side p {
+      font-size: 0.8rem;
+      opacity: 0.95;
+      position: relative;
+      z-index: 2;
+    }
+    .team-slogan {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.35);
+      font-size: 0.75rem;
+      position: relative;
+      z-index: 2;
+    }
+    .forms-side {
+      width: 65%;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(8px);
+      padding: 42px 35px;
+    }
+    .form-panel { display: none; }
+    .form-panel.active { display: block; }
+    .form-panel h2 {
+      font-size: 2rem;
+      color: #e07b2c;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .form-panel .sub {
+      color: #b45f2a;
+      font-size: 0.85rem;
+      margin-bottom: 32px;
+      border-left: 4px solid #ff8c42;
+      padding-left: 14px;
+    }
+    .form-panel input {
+      width: 100%;
+      padding: 14px 20px;
+      margin: 6px 0;
+      border: 1.8px solid #ffe0c0;
+      border-radius: 3rem;
+      font-size: 0.98rem;
+      background: #fffdf7;
+      transition: all 0.25s;
+      outline: none;
+    }
+    .form-panel input:focus {
+      border-color: #ff9f4b;
+      box-shadow: 0 0 0 4px rgba(255, 140, 66, 0.15);
+      background: white;
+    }
+    .form-panel button {
+      width: 100%;
+      background: linear-gradient(135deg, #ff9f4b, #ff7518);
+      border: none;
+      padding: 14px 20px;
+      border-radius: 3rem;
+      font-weight: bold;
+      color: white;
+      font-size: 1.05rem;
+      cursor: pointer;
+      margin-top: 18px;
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 18px rgba(255, 117, 24, 0.35);
+    }
+    .form-panel button:hover {
+      background: linear-gradient(135deg, #ffb26b, #ff8c2e);
+      transform: scale(0.97);
+    }
+    .form-panel button:active { transform: scale(0.95); }
+    .error-msg {
+      color: #d1452c;
+      font-size: 0.8rem;
+      margin: 8px 0 4px;
+      padding-left: 16px;
+      font-weight: 500;
+      min-height: 20px;
+    }
+    .switch-tip {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.9rem;
+      color: #9b6b43;
+    }
+    .switch-tip a {
+      color: #e07b2c;
+      cursor: pointer;
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px dashed #ffaa55;
+      margin-left: 4px;
+    }
+    .switch-tip a:hover { color: #c45a1a; }
+    .back-link {
+      text-align: center;
+      margin-top: 24px;
+    }
+    .back-link a {
+      color: #b97f3e;
+      text-decoration: none;
+      font-size: 0.82rem;
+    }
+    .back-link a:hover { color: #ff8c42; text-decoration: underline; }
+    @media (max-width: 650px) {
+      .mascot-side { width: 100%; padding: 28px 20px; }
+      .forms-side { width: 100%; padding: 30px 25px; }
+      .mascot-avatars img { width: 55px; height: 55px; }
+    }
+  </style>
+</head>
+<body>
+<div class="login-container">
+  <div class="mascot-side">
+    <div class="mascot-avatars">
+      <img src="./wutong.jpg" alt="王俊凯" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%234A90D9%22/%3E%3Ctext x=%2250%22 y=%2268%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-size=%2240%22%3E凯%3C/text%3E%3C/svg%3E'">
+      <img src="./wangyuan.jpg" alt="王源" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%235CB85C%22/%3E%3Ctext x=%2250%22 y=%2268%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-size=%2240%22%3E源%3C/text%3E%3C/svg%3E'">
+      <img src="./yingke1.png" alt="易烊千玺" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23E74C3C%22/%3E%3Ctext x=%2250%22 y=%2268%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-size=%2240%22%3E玺%3C/text%3E%3C/svg%3E'">
+    </div>
+    <h3>🎭 TFBOYS影视站</h3>
+    <p>王俊凯 · 王源 · 易烊千玺</p>
+    <div class="team-slogan">
+      <p>「少年光影，青春不散」</p>
+      <p>加入我们，一起回顾经典作品！</p>
+    </div>
+  </div>
+
+  <div class="forms-side">
+    <div id="loginForm" class="form-panel active">
+      <h2>⚡ 登录</h2>
+      <div class="sub">欢迎回来！</div>
+      <input type="text" id="loginUsername" placeholder="用户名" autocomplete="off">
+      <input type="password" id="loginPassword" placeholder="密码">
+      <div id="loginError" class="error-msg"></div>
+      <button id="doLoginBtn">登录</button>
+      <div class="switch-tip">还没有账号？ <a id="showRegisterBtn">⚾ 立即注册 ⚾</a></div>
+      <div class="back-link"><a href="index.html">← 返回首页</a></div>
+    </div>
+
+    <div id="registerForm" class="form-panel">
+      <h2>✨ 注册</h2>
+      <div class="sub">加入TFBOYS影视站</div>
+      <input type="text" id="regUsername" placeholder="用户名 (2~12字符)" autocomplete="off">
+      <input type="password" id="regPassword" placeholder="密码 (至少3位)">
+      <div id="regError" class="error-msg"></div>
+      <button id="doRegisterBtn">注册</button>
+      <div class="switch-tip">已有账号？ <a id="showLoginBtn">⚾ 去登录 ⚾</a></div>
+      <div class="back-link"><a href="index.html">← 返回首页</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // ===== 统一存储键名（与主系统和评论系统完全一致） =====
+  var STORAGE_USERS_PREFIX = "youth_user_";
+  var STORAGE_CURRENT_USER = "youth_current_user";
+  var STORAGE_ALL_USERNAMES = "youth_all_usernames";
+  var DEFAULT_AVATAR = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'45\' fill=\'%23ffaa55\'/%3E%3Ctext x=\'50\' y=\'68\' text-anchor=\'middle\' fill=\'%23fff\' font-size=\'44\'%3E⚾%3C/text%3E%3C/svg%3E';
+
+  function getAllUsernames() {
+    var list = localStorage.getItem(STORAGE_ALL_USERNAMES);
+    return list ? JSON.parse(list) : [];
+  }
+
+  function saveAllUsernames(usernames) {
+    localStorage.setItem(STORAGE_ALL_USERNAMES, JSON.stringify(usernames));
+  }
+
+  function registerUser(username, password) {
+    var trimmedUsername = username.trim();
+    if (!trimmedUsername || !password) {
+      return { success: false, message: "用户名和密码不能为空" };
+    }
+    if (trimmedUsername.length < 2 || trimmedUsername.length > 12) {
+      return { success: false, message: "用户名需2~12个字符" };
+    }
+    if (password.length < 3) {
+      return { success: false, message: "密码至少3位字符" };
+    }
+    var allUsers = getAllUsernames();
+    if (allUsers.includes(trimmedUsername)) {
+      return { success: false, message: "用户名已存在" };
+    }
+    var newUser = {
+      username: trimmedUsername,
+      password: password,
+      avatar: DEFAULT_AVATAR,
+      nickname: trimmedUsername,
+      createdAt: new Date().toISOString()
+    };
+    localStorage.setItem(STORAGE_USERS_PREFIX + trimmedUsername, JSON.stringify(newUser));
+    var updatedList = getAllUsernames();
+    updatedList.push(trimmedUsername);
+    saveAllUsernames(updatedList);
+    return { success: true, message: "注册成功！" };
+  }
+
+  function loginUser(username, password) {
+    var trimmedUsername = username.trim();
+    if (!trimmedUsername || !password) {
+      return { success: false, message: "请填写用户名和密码" };
+    }
+    var userRaw = localStorage.getItem(STORAGE_USERS_PREFIX + trimmedUsername);
+    if (!userRaw) {
+      return { success: false, message: "用户不存在" };
+    }
+    var user;
+    try { user = JSON.parse(userRaw); } catch(e) { return { success: false, message: "数据错误" }; }
+    if (user.password !== password) {
+      return { success: false, message: "密码错误" };
+    }
+    var loginSession = {
+      username: user.username,
+      avatar: user.avatar || DEFAULT_AVATAR,
+      nickname: user.nickname || user.username,
+      loginTime: Date.now()
+    };
+    localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify(loginSession));
+    return { success: true, message: "登录成功！", user: loginSession };
+  }
+
+  // DOM 元素
+  var loginFormPanel = document.getElementById('loginForm');
+  var registerFormPanel = document.getElementById('registerForm');
+  var loginUsernameInput = document.getElementById('loginUsername');
+  var loginPasswordInput = document.getElementById('loginPassword');
+  var loginErrorDiv = document.getElementById('loginError');
+  var doLoginBtn = document.getElementById('doLoginBtn');
+  var regUsernameInput = document.getElementById('regUsername');
+  var regPasswordInput = document.getElementById('regPassword');
+  var regErrorDiv = document.getElementById('regError');
+  var doRegisterBtn = document.getElementById('doRegisterBtn');
+
+  function showLoginPanel() {
+    loginFormPanel.classList.add('active');
+    registerFormPanel.classList.remove('active');
+    loginErrorDiv.innerText = '';
+    regErrorDiv.innerText = '';
+  }
+
+  function showRegisterPanel() {
+    registerFormPanel.classList.add('active');
+    loginFormPanel.classList.remove('active');
+    loginErrorDiv.innerText = '';
+    regErrorDiv.innerText = '';
+  }
+
+  document.getElementById('showRegisterBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    showRegisterPanel();
+    regUsernameInput.value = '';
+    regPasswordInput.value = '';
+  });
+
+  document.getElementById('showLoginBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    showLoginPanel();
+    loginUsernameInput.value = '';
+    loginPasswordInput.value = '';
+  });
+
+  function handleLogin() {
+    var username = loginUsernameInput.value;
+    var password = loginPasswordInput.value;
+    loginErrorDiv.innerText = '';
+    if (!username.trim() || !password) {
+      loginErrorDiv.innerText = '请输入用户名和密码';
+      return;
+    }
+    var result = loginUser(username, password);
+    if (result.success) {
+      alert('登录成功！欢迎回来！');
+      window.location.href = 'index.html';
+    } else {
+      loginErrorDiv.innerText = result.message;
+    }
+  }
+
+  doLoginBtn.addEventListener('click', handleLogin);
+
+  loginPasswordInput.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); handleLogin(); }
+  });
+
+  function handleRegister() {
+    var username = regUsernameInput.value;
+    var password = regPasswordInput.value;
+    regErrorDiv.innerText = '';
+    if (!username.trim() || !password) {
+      regErrorDiv.innerText = '用户名和密码不能为空';
+      return;
+    }
+    if (username.trim().length < 2 || username.trim().length > 12) {
+      regErrorDiv.innerText = '用户名需2~12个字符';
+      return;
+    }
+    if (password.length < 3) {
+      regErrorDiv.innerText = '密码至少3位字符';
+      return;
+    }
+    var result = registerUser(username, password);
+    if (result.success) {
+      alert('注册成功！请登录。');
+      showLoginPanel();
+      loginUsernameInput.value = username.trim();
+      loginPasswordInput.value = '';
+      regUsernameInput.value = '';
+      regPasswordInput.value = '';
+      loginPasswordInput.focus();
+    } else {
+      regErrorDiv.innerText = result.message;
+    }
+  }
+
+  doRegisterBtn.addEventListener('click', handleRegister);
+
+  regPasswordInput.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') { e.preventDefault(); handleRegister(); }
+  });
+
+  // 初始化演示账号
+  (function() {
+    var allUsers = getAllUsernames();
+    if (!allUsers.includes('admin')) {
+      var adminUser = { username: 'admin', password: '123', avatar: DEFAULT_AVATAR, nickname: '管理员', createdAt: new Date().toISOString() };
+      localStorage.setItem(STORAGE_USERS_PREFIX + 'admin', JSON.stringify(adminUser));
+      allUsers.push('admin');
+      saveAllUsernames(allUsers);
+    }
+    if (!allUsers.includes('邬童粉丝')) {
+      var fanUser = { username: '邬童粉丝', password: '123456', avatar: DEFAULT_AVATAR, nickname: '邬童粉丝', createdAt: new Date().toISOString() };
+      localStorage.setItem(STORAGE_USERS_PREFIX + '邬童粉丝', JSON.stringify(fanUser));
+      allUsers.push('邬童粉丝');
+      saveAllUsernames(allUsers);
+    }
+  })();
+
+  console.log('✅ 登录系统就绪 | admin/123 | 邬童粉丝/123456');
+})();
+</script>
+</body>
+</html>

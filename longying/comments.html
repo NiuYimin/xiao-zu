@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>粉丝留言板 · TFBOYS影视站</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-image: url('./wangyedabeijing.jpg');
+      background-attachment: fixed;
+      background-position: center top;
+      background-repeat: no-repeat;
+      background-size: cover;
+      font-family: system-ui, 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 247, 237, 0.85); backdrop-filter: blur(3px); z-index: -1; }
+    .decorations { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+    .deco-ball { position: absolute; font-size: 3rem; opacity: 0.12; animation: floatBall 8s ease-in-out infinite; }
+    .deco-ball:nth-child(1) { top: 5%; left: 3%; font-size: 4rem; }
+    .deco-ball:nth-child(2) { top: 15%; right: 5%; font-size: 3.5rem; animation-delay: 1.5s; }
+    .deco-ball:nth-child(3) { bottom: 10%; left: 8%; font-size: 5rem; animation-delay: 3s; }
+    .deco-star { position: absolute; font-size: 1.5rem; opacity: 0.15; animation: twinkle 3s ease-in-out infinite; }
+    .deco-star:nth-child(4) { top: 8%; left: 25%; }
+    .deco-star:nth-child(5) { top: 25%; right: 20%; animation-delay: 1s; }
+    .deco-star:nth-child(6) { bottom: 15%; left: 40%; animation-delay: 2s; }
+    @keyframes floatBall { 0%,100%{transform:translateY(0)rotate(0deg);} 50%{transform:translateY(-25px)rotate(15deg);} }
+    @keyframes twinkle { 0%,100%{opacity:0.1;transform:scale(1);} 50%{opacity:0.3;transform:scale(1.3);} }
+    
+    .comments-container { max-width: 1000px; margin: 0 auto; position: relative; z-index: 1; }
+    .header { background: rgba(255,255,255,0.94); backdrop-filter: blur(12px); border-radius: 2rem; padding: 0.8rem 2rem; margin-bottom: 1.5rem; box-shadow: 0 8px 20px rgba(0,0,0,0.08); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    .logo-area h1 { font-size: 1.5rem; font-weight: 800; background: linear-gradient(135deg, #4A90D9, #5CB85C, #E74C3C); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .logo-area p { font-size: 0.7rem; color: #b45f2b; }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+    .nav-links a { text-decoration: none; font-weight: 600; color: #5c3e2b; font-size: 0.9rem; }
+    .nav-links a:hover { color: #ff8c42; }
+    .user-info { display: flex; align-items: center; gap: 12px; }
+    #userAvatarSmall { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #ffaa55; background: white; display: none; cursor: pointer; }
+    .user-name { font-weight: 600; color: #c56f1a; cursor: pointer; max-width: 100px; overflow: hidden; text-overflow: ellipsis; }
+    .btn-small { background: #ffaa55; border: none; color: white; padding: 6px 18px; border-radius: 40px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+    .comment-card { background: rgba(255,255,255,0.92); border-radius: 2rem; padding: 2rem; box-shadow: 0 12px 24px rgba(0,0,0,0.1); border: 1px solid rgba(255,240,220,0.8); }
+    .section-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem; border-left: 6px solid #ffaa44; padding-left: 1rem; color: #3b2a21; display: flex; align-items: center; gap: 10px; }
+    .comment-stats { font-size: 0.8rem; color: #b97f3e; margin-left: auto; }
+    .comment-input-area { display: flex; gap: 12px; margin-bottom: 1.8rem; }
+    .comment-input-area input { flex: 1; padding: 12px 18px; border: 1.5px solid #ffddbb; border-radius: 2rem; font-size: 0.95rem; background: white; }
+    .comment-input-area input:focus { outline: none; border-color: #ffaa55; }
+    .comment-input-area button { background: #ffaa55; border: none; padding: 0 28px; border-radius: 2rem; font-weight: 600; color: white; cursor: pointer; font-size: 0.95rem; white-space: nowrap; }
+    .comments-list { max-height: 500px; overflow-y: auto; }
+    .comment-item { background: rgba(255,245,235,0.95); border-radius: 1.2rem; padding: 14px 18px; margin-bottom: 14px; border-left: 4px solid #ffaa55; }
+    .comment-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .comment-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #ffaa55; background: #ffe0c0; }
+    .comment-user { font-weight: 700; color: #c56f1a; font-size: 1rem; }
+    .comment-time { font-size: 0.7rem; color: #b97f3e; }
+    .comment-text { font-size: 0.95rem; color: #4d3a28; line-height: 1.5; margin-top: 5px; word-break: break-word; }
+    .delete-btn { background: none; border: none; color: #e25c3a; cursor: pointer; font-size: 0.7rem; margin-left: auto; padding: 4px 8px; border-radius: 20px; }
+    .delete-btn:hover { background: #fde8e8; }
+    .empty-comments { text-align: center; color: #b97f3e; padding: 40px; font-size: 1rem; }
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+    .pagination button { padding: 8px 16px; border: 2px solid #ffaa55; background: white; color: #ff7518; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+    .pagination button:hover { background: #ffaa55; color: white; }
+    .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .pagination button.active { background: #ff7518; color: white; border-color: #ff7518; }
+    .pagination .page-info { font-size: 0.85rem; color: #b97f3e; padding: 0 8px; }
+    .back-link { text-align: center; margin-top: 20px; } .back-link a { color: #b97f3e; text-decoration: none; }
+    footer { text-align: center; margin-top: 2rem; color: #ad8865; font-size: 0.75rem; }
+    .toast-msg { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 10px 24px; border-radius: 40px; font-size: 0.85rem; z-index: 1000; animation: fadeOut 2s ease forwards; pointer-events: none; }
+    @keyframes fadeOut { 0%{opacity:1;transform:translateX(-50%) translateY(0);} 100%{opacity:0;transform:translateX(-50%) translateY(-20px);} }
+    
+    .profile-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; display: none; justify-content: center; align-items: center; }
+    .profile-modal { background: white; border-radius: 20px; padding: 25px; width: 400px; max-width: 92vw; text-align: center; position: relative; }
+    .profile-modal h3 { color: #ff7518; margin-bottom: 15px; font-size: 22px; }
+    .big-avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid #ffaa55; margin: 0 auto 8px; display: block; background: #fff8f0; }
+    .preset-avatars { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+    .preset-avatars span { font-size: 30px; cursor: pointer; padding: 6px; border: 2px solid #e0e0e0; border-radius: 50%; width: 44px; height: 44px; text-align: center; line-height: 32px; display: inline-block; }
+    .preset-avatars span:hover { border-color: #ff7518; background: #fff8f0; }
+    .profile-modal input { width: 100%; padding: 12px 16px; margin: 6px 0; border: 2px solid #e0e0e0; border-radius: 25px; font-size: 15px; outline: none; text-align: center; }
+    .modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+    .modal-btns button { flex: 1; padding: 12px; border-radius: 25px; font-size: 15px; font-weight: bold; cursor: pointer; border: none; }
+    .btn-save { background: #ff7518; color: white; } .btn-cancel { background: #eee; color: #666; }
+    .close-btn { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #b97f3e; background: none; border: none; }
+  </style>
+</head>
+<body>
+
+<div class="decorations">
+  <span class="deco-ball">💙</span><span class="deco-ball">💚</span><span class="deco-ball">❤️</span>
+  <span class="deco-star">⭐</span><span class="deco-star">✨</span><span class="deco-star">🌟</span>
+</div>
+
+<div class="profile-modal-overlay" id="profileOverlay">
+  <div class="profile-modal">
+    <button class="close-btn" id="closeProfileBtn">×</button>
+    <h3>⚾ 个人资料</h3>
+    <img id="bigAvatar" class="big-avatar" src="" alt="头像">
+    <p style="font-size:11px;color:#b97f3e;">点击下方 emoji 选择头像</p>
+    <div class="preset-avatars" id="presetList">
+      <span data-emoji="⚾">⚾</span>
+      <span data-emoji="💙">💙</span>
+      <span data-emoji="💚">💚</span>
+      <span data-emoji="❤️">❤️</span>
+      <span data-emoji="⭐">⭐</span>
+      <span data-emoji="🔥">🔥</span>
+      <span data-emoji="🌟">🌟</span>
+      <span data-emoji="🎵">🎵</span>
+    </div>
+    <input type="text" id="nicknameInput" placeholder="昵称">
+    <div class="modal-btns">
+      <button class="btn-cancel" id="cancelBtn">取消</button>
+      <button class="btn-save" id="saveBtn">保存修改</button>
+    </div>
+  </div>
+</div>
+
+<div class="comments-container">
+  <div class="header">
+    <div class="logo-area">
+      <h1>🎭 TFBOYS影视站</h1>
+      <p>王俊凯 · 王源 · 易烊千玺</p>
+    </div>
+    <div class="nav-links">
+      <a href="index.html">首页</a>
+      <a href="comments.html" style="color:#ff8c42; border-bottom:2px solid #ff8c42;">留言板</a>
+    </div>
+    <div class="user-info">
+      <img id="userAvatarSmall" src="" alt="头像">
+      <span id="userDisplayName" class="user-name"></span>
+      <button class="btn-small" id="loginToggleBtn">登录</button>
+    </div>
+  </div>
+  <div class="comment-card">
+    <div class="section-title">💬 粉丝留言板<span class="comment-stats" id="commentStats">共 0 条留言</span></div>
+    <div class="comment-input-area">
+      <input type="text" id="commentInput" placeholder="写下你想说的话..." maxlength="300" autocomplete="off">
+      <button id="submitBtn" type="button">📝 发布</button>
+    </div>
+    <div class="comments-list" id="commentsList"><div class="empty-comments">✨ 暂无留言，快来抢沙发吧～</div></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+  <div class="back-link"><a href="index.html">← 返回首页</a></div>
+  <footer>🌟 TFBOYS影视纪念站 · 青春不散场 | 💙王俊凯 · 💚王源 · ❤️易烊千玺</footer>
+</div>
+
+<script>
+// ===== 常量 =====
+var CURR_KEY = "youth_current_user";
+var USER_PREFIX = "youth_user_";
+var ALL_USERS_KEY = "youth_all_usernames";
+var DEF = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2745%27 fill=%27%23ffaa55%27/%3E%3Ctext x=%2750%27 y=%2768%27 text-anchor=%27middle%27 fill=%27%23fff%27 font-size=%2744%27%3E⚾%3C/text%3E%3C/svg%3E';
+var PAGE_SIZE = 8;
+var currentPage = 1;
+var tempAvatar = null;
+var allCommentsCache = [];
+
+// ===== IndexedDB 操作 =====
+var db = null;
+function openDB(callback) {
+    if (db) { callback(); return; }
+    var request = indexedDB.open('CommentsDB', 1);
+    request.onupgradeneeded = function(e) {
+        var database = e.target.result;
+        if (!database.objectStoreNames.contains('comments')) {
+            database.createObjectStore('comments', { keyPath: 'id' });
+        }
+    };
+    request.onsuccess = function(e) {
+        db = e.target.result;
+        callback();
+    };
+    request.onerror = function() {
+        toast('数据库打开失败，请刷新页面');
+    };
+}
+
+function getComments(callback) {
+    openDB(function() {
+        var transaction = db.transaction(['comments'], 'readonly');
+        var store = transaction.objectStore('comments');
+        var request = store.getAll();
+        request.onsuccess = function(e) {
+            allCommentsCache = e.target.result || [];
+            callback(allCommentsCache);
+        };
+        request.onerror = function() {
+            callback([]);
+        };
+    });
+}
+
+function saveComments(comments, callback) {
+    openDB(function() {
+        var transaction = db.transaction(['comments'], 'readwrite');
+        var store = transaction.objectStore('comments');
+        // 清空旧数据
+        var clearRequest = store.clear();
+        clearRequest.onsuccess = function() {
+            // 写入新数据
+            for (var i = 0; i < comments.length; i++) {
+                store.put(comments[i]);
+            }
+        };
+        transaction.oncomplete = function() {
+            allCommentsCache = comments.slice();
+            if (callback) callback(true);
+        };
+        transaction.onerror = function() {
+            toast('保存失败，请重试');
+            if (callback) callback(false);
+        };
+    });
+}
+
+function deleteCommentById(id, callback) {
+    openDB(function() {
+        var transaction = db.transaction(['comments'], 'readwrite');
+        var store = transaction.objectStore('comments');
+        store.delete(id);
+        transaction.oncomplete = function() {
+            if (callback) callback();
+        };
+    });
+}
+
+// ===== 用户相关 =====
+function getCurr() {
+    try { return JSON.parse(localStorage.getItem(CURR_KEY)); } catch(e) { return null; }
+}
+
+function toast(msg) {
+    var t = document.createElement('div');
+    t.className = 'toast-msg';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 2000);
+}
+
+function fmtTime(ts) {
+    var d = new Date(ts), n = new Date();
+    if(d.toDateString() === n.toDateString()) return '今天 ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    return (d.getMonth()+1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+function esc(s) {
+    if(!s) return '';
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+}
+
+function getTotalPages() {
+    return Math.ceil(allCommentsCache.length / PAGE_SIZE) || 1;
+}
+
+function getPageComments() {
+    var all = allCommentsCache.slice();
+    all.sort(function(a,b){ return b.time - a.time; });
+    return all.slice((currentPage-1)*PAGE_SIZE, (currentPage-1)*PAGE_SIZE + PAGE_SIZE);
+}
+
+// ===== 渲染评论 =====
+function renderComments() {
+    var comments = getPageComments();
+    var user = getCurr();
+    var total = allCommentsCache.length;
+    var statsEl = document.getElementById('commentStats');
+    if (statsEl) statsEl.innerText = '共 ' + total + ' 条留言';
+    var list = document.getElementById('commentsList');
+    if (!list) return;
+    
+    if (total === 0) {
+        list.innerHTML = '<div class="empty-comments">✨ 暂无留言，快来抢沙发吧～</div>';
+        document.getElementById('pagination').innerHTML = '';
+        return;
+    }
+    
+    var html = '';
+    for (var i = 0; i < comments.length; i++) {
+        var c = comments[i];
+        var isSelf = user && c.username === user.username;
+        html += '<div class="comment-item">' +
+            '<div class="comment-header">' +
+            '<img class="comment-avatar" src="' + (c.avatar || DEF) + '" onerror="this.src=\'' + DEF + '\'">' +
+            '<span class="comment-user">' + esc(c.nickname || c.username || '匿名') + '</span>' +
+            '<span class="comment-time">' + fmtTime(c.time) + '</span>' +
+            (isSelf ? '<button class="delete-btn" data-id="' + c.id + '">删除</button>' : '') +
+            '</div>' +
+            '<div class="comment-text">' + esc(c.text || '') + '</div>' +
+            '</div>';
+    }
+    list.innerHTML = html;
+    
+    var delBtns = list.querySelectorAll('.delete-btn');
+    for (var j = 0; j < delBtns.length; j++) {
+        delBtns[j].onclick = function() {
+            var id = parseInt(this.getAttribute('data-id'));
+            var u = getCurr();
+            if (!u) { toast('请先登录'); return; }
+            if (confirm('确定删除这条留言吗？')) {
+                deleteCommentById(id, function() {
+                    getComments(function(comments) {
+                        if (currentPage > getTotalPages()) currentPage = getTotalPages();
+                        renderComments();
+                        toast('已删除');
+                    });
+                });
+            }
+        };
+    }
+    
+    renderPagination();
+}
+
+function renderPagination() {
+    var total = getTotalPages();
+    var html = '';
+    html += '<button data-page="1" ' + (currentPage === 1 ? 'disabled' : '') + '>首页</button>';
+    html += '<button data-page="' + (currentPage - 1) + '" ' + (currentPage === 1 ? 'disabled' : '') + '>上一页</button>';
+    
+    for (var i = 1; i <= total; i++) {
+        if (i === currentPage) {
+            html += '<button class="active">' + i + '</button>';
+        } else if (i === 1 || i === total || (i >= currentPage - 1 && i <= currentPage + 1)) {
+            html += '<button data-page="' + i + '">' + i + '</button>';
+        } else if (i === currentPage - 2 || i === currentPage + 2) {
+            html += '<span class="page-info">...</span>';
+        }
+    }
+    
+    html += '<button data-page="' + (currentPage + 1) + '" ' + (currentPage === total ? 'disabled' : '') + '>下一页</button>';
+    html += '<button data-page="' + total + '" ' + (currentPage === total ? 'disabled' : '') + '>末页</button>';
+    html += '<span class="page-info">' + currentPage + '/' + total + ' 页</span>';
+    var paginationEl = document.getElementById('pagination');
+    if (paginationEl) paginationEl.innerHTML = html;
+    
+    var pageBtns = document.querySelectorAll('#pagination button[data-page]');
+    for (var j = 0; j < pageBtns.length; j++) {
+        pageBtns[j].onclick = function() {
+            var p = parseInt(this.getAttribute('data-page'));
+            var t = getTotalPages();
+            if (p < 1) p = 1;
+            if (p > t) p = t;
+            currentPage = p;
+            renderComments();
+            var list = document.getElementById('commentsList');
+            if (list) list.scrollTop = 0;
+        };
+    }
+}
+
+function updateUI() {
+    var u = getCurr();
+    var a = document.getElementById('userAvatarSmall');
+    var n = document.getElementById('userDisplayName');
+    var b = document.getElementById('loginToggleBtn');
+    
+    if (u) {
+        if (a) { a.src = u.avatar || DEF; a.style.display = 'inline-block'; }
+        if (n) n.textContent = u.nickname || u.username;
+        if (b) b.textContent = '退出';
+    } else {
+        if (a) a.style.display = 'none';
+        if (n) n.textContent = '';
+        if (b) b.textContent = '登录';
+    }
+}
+
+// ===== 发布评论 =====
+function submitComment() {
+    var u = getCurr();
+    if (!u) { toast('请先登录后再留言'); return; }
+    var inputEl = document.getElementById('commentInput');
+    if (!inputEl) return;
+    var text = inputEl.value.trim();
+    if (!text) { toast('留言不能为空'); return; }
+    if (text.length > 300) { toast('留言不能超过300字'); return; }
+    
+    var newComment = {
+        id: Date.now(),
+        username: u.username,
+        nickname: u.nickname || u.username,
+        avatar: u.avatar || DEF,
+        text: text,
+        time: Date.now()
+    };
+    
+    openDB(function() {
+        var transaction = db.transaction(['comments'], 'readwrite');
+        var store = transaction.objectStore('comments');
+        store.put(newComment);
+        transaction.oncomplete = function() {
+            inputEl.value = '';
+            currentPage = 1;
+            getComments(function() {
+                renderComments();
+                toast('发布成功！');
+            });
+        };
+        transaction.onerror = function() {
+            toast('发布失败，请重试');
+        };
+    });
+}
+
+// ===== 事件绑定 =====
+var submitBtn = document.getElementById('submitBtn');
+if (submitBtn) { submitBtn.onclick = submitComment; }
+
+var commentInput = document.getElementById('commentInput');
+if (commentInput) {
+    commentInput.onkeypress = function(e) {
+        if (e.key === 'Enter') submitComment();
+    };
+}
+
+var loginToggleBtn = document.getElementById('loginToggleBtn');
+if (loginToggleBtn) {
+    loginToggleBtn.onclick = function() {
+        if (getCurr()) {
+            localStorage.removeItem(CURR_KEY);
+            updateUI();
+            renderComments();
+            toast('已退出登录');
+        } else {
+            window.location.href = 'login.html';
+        }
+    };
+}
+
+var userAvatarSmall = document.getElementById('userAvatarSmall');
+if (userAvatarSmall) {
+    userAvatarSmall.onclick = function() {
+        var u = getCurr();
+        if (!u) { toast('请先登录'); return; }
+        tempAvatar = u.avatar || DEF;
+        var bigAvatar = document.getElementById('bigAvatar');
+        if (bigAvatar) bigAvatar.src = tempAvatar;
+        var nicknameInput = document.getElementById('nicknameInput');
+        if (nicknameInput) nicknameInput.value = u.nickname || u.username;
+        var profileOverlay = document.getElementById('profileOverlay');
+        if (profileOverlay) profileOverlay.style.display = 'flex';
+    };
+}
+
+var userDisplayName = document.getElementById('userDisplayName');
+if (userDisplayName) { userDisplayName.onclick = function() { if (userAvatarSmall) userAvatarSmall.click(); }; }
+
+var closeProfileBtn = document.getElementById('closeProfileBtn');
+if (closeProfileBtn) { closeProfileBtn.onclick = function() { document.getElementById('profileOverlay').style.display = 'none'; tempAvatar = null; }; }
+
+var profileOverlay = document.getElementById('profileOverlay');
+if (profileOverlay) {
+    profileOverlay.onclick = function(e) {
+        if (e.target === this) { this.style.display = 'none'; tempAvatar = null; }
+    };
+}
+
+var cancelBtn = document.getElementById('cancelBtn');
+if (cancelBtn) { cancelBtn.onclick = function() { document.getElementById('profileOverlay').style.display = 'none'; tempAvatar = null; }; }
+
+var saveBtn = document.getElementById('saveBtn');
+if (saveBtn) {
+    saveBtn.onclick = function() {
+        var u = getCurr();
+        if (!u) { toast('请先登录'); return; }
+        var nn = document.getElementById('nicknameInput').value.trim();
+        var na = tempAvatar || document.getElementById('bigAvatar').src;
+        if (!nn) { toast('昵称不能为空'); return; }
+        if (nn.length > 20) { toast('昵称不能超过20个字符'); return; }
+        
+        var userKey = USER_PREFIX + u.username;
+        var userData = JSON.parse(localStorage.getItem(userKey));
+        if (userData) {
+            userData.nickname = nn;
+            userData.avatar = na;
+            localStorage.setItem(userKey, JSON.stringify(userData));
+        }
+        
+        u.nickname = nn;
+        u.avatar = na;
+        localStorage.setItem(CURR_KEY, JSON.stringify(u));
+        document.getElementById('profileOverlay').style.display = 'none';
+        tempAvatar = null;
+        updateUI();
+        renderComments();
+        toast('修改成功！');
+    };
+}
+
+// 头像选择
+var presetSpans = document.querySelectorAll('#presetList span');
+for (var i = 0; i < presetSpans.length; i++) {
+    presetSpans[i].onclick = function() {
+        var emoji = this.getAttribute('data-emoji');
+        var canvas = document.createElement('canvas');
+        canvas.width = 100; canvas.height = 100;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffaa55';
+        ctx.beginPath(); ctx.arc(50, 50, 45, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '45px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(emoji, 50, 50);
+        tempAvatar = canvas.toDataURL('image/png');
+        var bigAvatar = document.getElementById('bigAvatar');
+        if (bigAvatar) bigAvatar.src = tempAvatar;
+        for (var j = 0; j < presetSpans.length; j++) {
+            presetSpans[j].style.borderColor = '#e0e0e0';
+        }
+        this.style.borderColor = '#ff7518';
+    };
+}
+
+// ===== 初始化 =====
+updateUI();
+
+// 初始化演示账号
+(function() {
+    var allUsers = [];
+    try { allUsers = JSON.parse(localStorage.getItem(ALL_USERS_KEY)) || []; } catch(e) {}
+    if (allUsers.indexOf('admin') === -1) {
+        var adminUser = { username: 'admin', password: '123', avatar: DEF, nickname: '管理员', createdAt: new Date().toISOString() };
+        localStorage.setItem(USER_PREFIX + 'admin', JSON.stringify(adminUser));
+        allUsers.push('admin');
+        localStorage.setItem(ALL_USERS_KEY, JSON.stringify(allUsers));
+    }
+})();
+
+// 从 IndexedDB 加载评论
+getComments(function() {
+    renderComments();
+});
+
+console.log('留言板已就绪 | IndexedDB 模式 | 存储空间不受限');
+</script>
+</body>
+</html>

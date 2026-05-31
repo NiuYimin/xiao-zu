@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>星光文娱馆 · 首页 | 实绩·影视·音乐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-page: #f8f9fc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --border-light: #e2e8f0;
+            --accent-gold: #c9a53b;
+            --accent-gold-light: #f5e7c8;
+            --accent-red: #e74c3c;
+            --accent-blue: #3b82f6;
+            --nav-bg: rgba(255,255,255,0.92);
+            --shadow-sm: 0 10px 25px -5px rgba(0,0,0,0.05);
+            --shadow-hover: 0 20px 30px -12px rgba(0,0,0,0.15);
+        }
+
+        body.dark {
+            --bg-page: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #cbd5e1;
+            --border-light: #334155;
+            --accent-gold: #eab308;
+            --accent-gold-light: #2d2a1e;
+            --nav-bg: rgba(15,23,42,0.95);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.5;
+            transition: background-color 0.3s ease, color 0.2s;
+        }
+
+        .navbar {
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px) saturate(180%);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.8rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo-area h2 {
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, var(--accent-gold), #b8860b, var(--accent-red));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .logo-area p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.8rem;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 0.4rem 0;
+            border-bottom: 2px solid transparent;
+            transition: 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            border-bottom-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+        .theme-toggle {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 40px;
+            padding: 0.4rem 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+        body.dark .theme-toggle {
+            background: #334155;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 0 3rem;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-red), var(--accent-blue));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .cards-section {
+            padding: 2rem 0 4rem;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: var(--accent-gold);
+            margin: 0.5rem auto 0;
+            border-radius: 3px;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .feature-card {
+            background: var(--bg-card);
+            border-radius: 28px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--accent-gold);
+        }
+        .card-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+        }
+        .feature-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+        }
+        .feature-card p {
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        .card-tag {
+            display: inline-block;
+            background: var(--accent-gold-light);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .btn-group {
+            margin-top: 1.5rem;
+        }
+        .enter-btn {
+            background: var(--accent-gold);
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #1e293b;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .enter-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(201,165,59,0.3);
+        }
+
+        .team-section {
+            padding: 2rem 0 4rem;
+            border-top: 1px solid var(--border-light);
+        }
+        .team-grid {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+        .team-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 1.2rem 1.8rem;
+            text-align: center;
+            border: 1px solid var(--border-light);
+            min-width: 160px;
+        }
+        .team-avatar {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-red));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.8rem;
+            font-size: 2rem;
+            color: white;
+        }
+        .team-name {
+            font-weight: 700;
+        }
+        .team-role {
+            font-size: 0.8rem;
+            color: var(--accent-gold);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border-light);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 700px) {
+            .navbar { flex-direction: column; gap: 10px; }
+            .hero h1 { font-size: 2.2rem; }
+            .container { padding: 0 1rem; }
+        }
+
+        .fade-up {
+            animation: fadeUp 0.6s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo-area">
+        <h2>✨ 星光文娱馆</h2>
+        <p>实绩·影视·音乐·星光交汇</p>
+    </div>
+    <div class="nav-links">
+        <a href="index.html" class="active">🏠 首页</a>
+        <a href="shiji.html">⭐ 实绩中心</a>
+        <a href="longying/index.html">🎬 影视集</a>
+        <a href="singer.html">🎵 歌手库</a>
+    </div>
+    <button class="theme-toggle" id="themeToggleBtn">🌙 暗黑模式</button>
+</nav>
+
+<main>
+    <div class="container">
+        <div class="hero fade-up">
+            <h1>星光文娱馆</h1>
+            <p>汇聚星光 · 三个维度解读偶像文化<br>实绩｜影视｜音乐</p>
+        </div>
+
+        <div class="cards-section">
+            <h2 class="section-title">📌 选择你的星光入口</h2>
+            <div class="cards-grid">
+                <!-- 实绩中心卡片 -->
+                <div class="feature-card" id="realCard">
+                    <div class="card-icon">🏆</div>
+                    <h3>实绩中心</h3>
+                    <p>易烊千玺 · 王俊凯 · 王源 · 时代少年团<br>电影成就、音乐荣誉、代言时尚全方位展示</p>
+                    <span class="card-tag">🎬 动态筛选 · 3D轮播 · 明暗模式</span>
+                    <div class="btn-group">
+                        <button class="enter-btn" onclick="location.href='shiji.html'">✨ 进入实绩中心 →</button>
+                    </div>
+                </div>
+
+                <!-- 影视集卡片 -->
+                <div class="feature-card" id="novelCard">
+                    <div class="card-icon">🎬</div>
+                    <h3>影视集</h3>
+                    <p>热门影视作品 · 剧集推荐 · 明星影人专题<br>电影资讯与深度解析</p>
+                    <span class="card-tag">🔥 热门推荐 · 分类筛选 · 影人作品</span>
+                    <div class="btn-group">
+                      <button class="enter-btn" onclick="location.href='longying/index.html'">🎬 进入影视集 →</button>
+                    </div>
+                </div>
+
+                <!-- 歌手库卡片 -->
+                <div class="feature-card" id="singerCard">
+                    <div class="card-icon">🎵</div>
+                    <h3>歌手作品库</h3>
+                    <p>易烊千玺 · 王源 · 周深 · 张惠妹 · 五月天<br>热门歌手音乐作品与试听体验</p>
+                    <span class="card-tag">🎧 歌曲搜索 · 分类切换 · 模拟播放</span>
+                    <div class="btn-group">
+                        <button class="enter-btn" onclick="location.href='singer.html'">🎤 进入歌手库 →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="team-section">
+            <h2 class="section-title">👥 项目小组</h2>
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="team-avatar">⭐</div>
+                    <div class="team-name">牛怡敏</div>
+                    <div class="team-role">组长 · 实绩中心负责人</div>
+                    <div style="font-size:0.75rem; margin-top:0.5rem;">3D轮播 · 动态筛选 · 明暗模式</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">🎬</div>
+                    <div class="team-name">龙颖</div>
+                    <div class="team-role">成员 · 影视集页面</div>
+                    <div style="font-size:0.75rem; margin-top:0.5rem;">影视推荐 · 分类浏览 · 影人专题</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">🎵</div>
+                    <div class="team-name">郑韵浓</div>
+                    <div class="team-role">成员 · 歌手作品库</div>
+                    <div style="font-size:0.75rem; margin-top:0.5rem;">歌曲列表 · 模拟播放 · 分类排序</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>星光文娱馆 · 小组合作项目 | 实绩中心 + 影视集 + 歌手库 | 导航栏统一跳转</p>
+        <p>✨ 点击卡片或导航栏即可进入对应模块 ✨</p>
+    </div>
+</main>
+
+<script>
+    let isDark = false;
+    const themeBtn = document.getElementById('themeToggleBtn');
+    
+    function toggleTheme() {
+        isDark = !isDark;
+        if (isDark) {
+            document.body.classList.add('dark');
+            themeBtn.innerHTML = '☀️ 明亮模式';
+        } else {
+            document.body.classList.remove('dark');
+            themeBtn.innerHTML = '🌙 暗黑模式';
+        }
+    }
+    themeBtn.addEventListener('click', toggleTheme);
+
+    // 卡片点击跳转
+    document.getElementById('realCard').addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        location.href = 'shiji.html';
+    });
+    document.getElementById('novelCard').addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        location.href = 'yishi.html';
+    });
+    document.getElementById('singerCard').addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        location.href = 'singer.html';
+    });
+</script>
+</body>
+</html>

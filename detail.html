@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星光文娱馆 · 艺人详情</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-page: #f8f9fc; --bg-card: #ffffff; --text-main: #1e293b;
+            --text-muted: #475569; --border-light: #e2e8f0; --accent-gold: #c9a53b;
+            --accent-gold-light: #f5e7c8; --accent-red: #e74c3c; --nav-bg: rgba(255,255,255,0.92);
+            --shadow-sm: 0 10px 25px -5px rgba(0,0,0,0.05);
+        }
+        body.dark {
+            --bg-page: #0f172a; --bg-card: #1e293b; --text-main: #f1f5f9;
+            --text-muted: #cbd5e1; --border-light: #334155; --accent-gold: #eab308;
+            --accent-gold-light: #2d2a1e; --nav-bg: rgba(15,23,42,0.95);
+        }
+        body { font-family: 'Inter', system-ui, sans-serif; background-color: var(--bg-page); color: var(--text-main); transition: all 0.3s ease; }
+        .navbar {
+            background: var(--nav-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-light);
+            position: sticky; top: 0; z-index: 100; padding: 0.8rem 2rem;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+        }
+        .logo-area h2 { font-size: 1.6rem; background: linear-gradient(135deg, var(--accent-gold), #b8860b, var(--accent-red)); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        .logo-area p { font-size: 0.75rem; color: var(--text-muted); }
+        .nav-links { display: flex; gap: 1.8rem; align-items: center; }
+        .nav-links a { text-decoration: none; font-weight: 600; color: var(--text-main); padding: 0.4rem 0; border-bottom: 2px solid transparent; transition: 0.2s; }
+        .nav-links a:hover { border-bottom-color: var(--accent-gold); color: var(--accent-gold); }
+        .theme-toggle { background: #e2e8f0; border: none; border-radius: 40px; padding: 0.4rem 1rem; cursor: pointer; }
+        body.dark .theme-toggle { background: #334155; color: white; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        .artist-hero { background: var(--bg-card); border-radius: 40px; margin-bottom: 2rem; overflow: hidden; border: 1px solid var(--border-light); }
+        .hero-img { width: 100%; height: 500px; object-fit: cover; object-position: center 20%; }
+        .hero-info { padding: 2rem; text-align: center; }
+        .artist-name { font-size: 2.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .artist-category { display: inline-block; background: var(--accent-gold-light); padding: 0.3rem 1rem; border-radius: 40px; font-size: 0.9rem; margin-bottom: 1rem; }
+        .artist-bio { color: var(--text-muted); max-width: 800px; margin: 0 auto 1rem; line-height: 1.6; }
+        .stats { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+        .stat-item { background: var(--accent-gold-light); padding: 0.3rem 1rem; border-radius: 40px; font-size: 0.85rem; }
+
+        .video-section { background: var(--bg-card); border-radius: 28px; padding: 1.2rem; margin-bottom: 1.5rem; border: 1px solid var(--border-light); }
+        .gallery-section { background: var(--bg-card); border-radius: 28px; padding: 1.2rem; margin-bottom: 2rem; border: 1px solid var(--border-light); }
+        .section-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--accent-gold); display: inline-block; }
+        .video-container { position: relative; width: 100%; padding-bottom: 56.25%; background: #000; border-radius: 20px; overflow: hidden; }
+        .video-container video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; object-fit: contain; }
+        .image-carousel { position: relative; border-radius: 20px; overflow: hidden; }
+        .carousel-img-container { position: relative; width: 100%; aspect-ratio: 16/9; }
+        .carousel-img-slide { position: absolute; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.5s; border-radius: 16px; background: var(--bg-card); }
+        .carousel-img-slide.active-img { opacity: 1; }
+        .img-carousel-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.6); border: none; color: white; font-size: 2rem; padding: 0.3rem 1rem; cursor: pointer; border-radius: 30px; z-index: 10; transition: 0.2s; }
+        .img-carousel-btn:hover { background: var(--accent-gold); color: #000; }
+        .img-prev { left: 10px; } .img-next { right: 10px; }
+        .img-dots { text-align: center; margin-top: 10px; }
+        .img-dot { display: inline-block; width: 10px; height: 10px; background: var(--border-light); border-radius: 50%; margin: 0 5px; cursor: pointer; transition: 0.2s; }
+        .img-dot.active-img-dot { background: var(--accent-gold); transform: scale(1.2); }
+        .mini-video-list { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+        .mini-video-item { width: 180px; cursor: pointer; border-radius: 12px; overflow: hidden; border: 2px solid transparent; transition: 0.2s; }
+        .mini-video-item.active-mini { border-color: var(--accent-gold); }
+        .mini-video-item video { width: 100%; height: 100px; object-fit: cover; }
+        .mini-video-item p { font-size: 0.7rem; text-align: center; padding: 4px; background: var(--bg-page); }
+        .honor-section { background: var(--bg-card); border-radius: 28px; padding: 1.8rem; margin-bottom: 1.5rem; border: 1px solid var(--border-light); }
+        .works-section { background: var(--bg-card); border-radius: 28px; padding: 1.8rem; margin-bottom: 1.5rem; border: 1px solid var(--border-light); }
+        .honor-list { display: flex; flex-direction: column; gap: 0.8rem; }
+        .honor-item { display: flex; gap: 1rem; padding: 0.8rem; background: var(--bg-page); border-radius: 16px; flex-wrap: wrap; }
+        .honor-year { min-width: 100px; font-weight: 700; color: var(--accent-gold); }
+        .honor-desc { flex: 1; }
+        .honor-award { font-weight: 600; }
+        .works-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; }
+        .footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border-light); color: var(--text-muted); font-size: 0.8rem; margin-top: 2rem; }
+        @media (max-width: 800px) { .hero-img { height: 350px; } .container { padding: 1rem; } .mini-video-item { width: 140px; } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div style="display: flex; align-items: center; gap: 1.5rem;">
+        <div class="logo-area"><h2>✨ 星光文娱馆</h2><p>实绩·影视·音乐·星光交汇</p></div>
+        <a href="./shiji.html" style="background: var(--accent-gold); color: #1e293b; text-decoration: none; padding: 0.3rem 1rem; border-radius: 40px; font-size: 0.85rem; font-weight: 600; transition: 0.2s;">← </a>
+    </div>
+    <div class="nav-links">
+        <a href="./index.html">🏠 首页</a>
+        <a href="./shiji.html">⭐ 实绩中心</a>
+        <a href="./yishi.html">🎬 影视集</a>
+        <a href="./singer.html">🎵 歌手库</a>
+    </div>
+    <button class="theme-toggle" id="themeToggleBtn">🌙 暗黑模式</button>
+</nav>
+<main><div class="container" id="contentContainer"><div style="text-align:center; padding:3rem;">加载中...</div></div></main>
+<div class="footer"><p>星光文娱馆 · 艺人实绩档案馆 | 数据持续更新中</p></div>
+
+<script>
+    const artistsDetailData = {
+// ========== 易烊千玺 ==========
+"yiyangqianxi": {
+    id: "yiyangqianxi", name: "易烊千玺", category: "演员 / 歌手 / 舞者",
+    avatar: "images/易烊千玺/易烊千玺头像.jpg",
+    bio: "00后实力派演员，主演电影票房破百亿。2025年凭借《小小的我》获得第38届中国电影金鸡奖最佳男主角，成为最年轻的金鸡影帝。内娱首位且唯一十四刊大满贯得主。",
+    stats: ["🏆 第38届金鸡奖影帝", "🎬 200亿+票房", "🎵 专辑《刘艳芬》2亿+", "📺 十四刊大满贯", "🎥 国际电影节20+入围"],
+    honors: [
+        { year: "2026", award: "中国电影导演协会年度表彰 · 视帝提名", desc: "《狂野时代》饰演迷魂者" },
+        { year: "2025", award: "🏆 第38届中国电影金鸡奖 · 最佳男主角", desc: "《小小的我》饰演刘春和，最年轻金鸡影帝" },
+        { year: "2025", award: "东京国际电影节 · 主竞赛观众选择奖", desc: "《小小的我》" },
+        { year: "2025", award: "戛纳电影节 · 主竞赛十年来唯一获奖华语影片", desc: "《狂野时代》" },
+        { year: "2024", award: "第19届中国电影华表奖 · 优秀男演员（提名）", desc: "《奇迹·笨小孩》" },
+        { year: "2023", award: "第18届中国长春电影节金鹿奖 · 最佳男演员", desc: "《奇迹·笨小孩》，最年轻金鹿影帝" },
+        { year: "2023", award: "中国电影导演协会年度表彰 · 最年轻影帝", desc: "" },
+        { year: "2022", award: "第36届大众电影百花奖 · 最佳男主角（提名）", desc: "《送你一朵小红花》" },
+        { year: "2022", award: "第31届中国电视金鹰奖 · 最年轻视帝提名", desc: "《长安十二时辰》" },
+        { year: "2021", award: "奥斯卡 · 22年来唯一提名华语影片", desc: "《少年的你》代表中国香港" },
+        { year: "2021", award: "柏林国际电影节 · 新生代单元入围", desc: "《少年的你》" },
+        { year: "2020", award: "第39届香港电影金像奖 · 最佳新演员", desc: "《少年的你》" },
+        { year: "2020", award: "第39届香港电影金像奖 · 最佳男主角（提名）", desc: "《少年的你》" },
+        { year: "2020", award: "第14届亚洲电影大奖 · 最佳新演员", desc: "《少年的你》" },
+        { year: "2020", award: "第35届大众电影百花奖 · 最佳新人", desc: "《少年的你》" },
+        { year: "2020", award: "纽约电影节 · 入围", desc: "《少年的你》" },
+        { year: "2020", award: "伦敦电影节 · 入围", desc: "《少年的你》" },
+        { year: "2020", award: "釜山国际电影节 · 入围", desc: "《少年的你》" }
+    ],
+    works: [
+        { title: "少年的你", year: "2019", role: "小北", img: "images/易烊千玺/少年的你.jpg" },
+        { title: "送你一朵小红花", year: "2020", role: "韦一航", img: "images/易烊千玺/送你一朵小红花.jpg" },
+        { title: "长津湖", year: "2021", role: "伍万里", img: "images/易烊千玺/长津湖.jpg" },
+        { title: "奇迹·笨小孩", year: "2022", role: "景浩", img: "images/易烊千玺/奇迹笨小孩.jpg" },
+        { title: "满江红", year: "2023", role: "孙均", img: "images/易烊千玺/满江红.jpg" },
+        { title: "小小的我", year: "2025", role: "刘春和", img: "images/易烊千玺/小小的我.jpg" },
+        { title: "狂野时代", year: "2025", role: "迷魂者", img: "images/易烊千玺/狂野时代.jpg" },
+        { title: "惊蛰无声", year: "2026", role: "严迪", img: "images/易烊千玺/惊蛰无声.jpg" },
+        { title: "刘艳芬", year: "2023", type: "专辑", img: "images/易烊千玺/刘艳芬专辑图.jpg" }
+    ],            achievementImages: [
+                "images/易烊千玺/实绩图 (1).jpg", "images/易烊千玺/实绩图 (2).jpg",
+                "images/易烊千玺/实绩图 (3).jpg", "images/易烊千玺/实绩图 (4).jpg",
+                "images/易烊千玺/实绩图 (5).jpg", "images/易烊千玺/实绩图 (6).jpg"
+            ],
+            videoUrls: ["images/易烊千玺/易烊千玺实绩视频3.mp4", "images/易烊千玺/易烊千玺实绩视频1.mp4", "images/易烊千玺/2.mp4"]
+        },
+        
+// ========== 王俊凯 ==========
+"wangjunkai": {
+    id: "wangjunkai", name: "王俊凯", category: "演员 / 歌手",
+    avatar: "images/王俊凯/王俊凯头像.jpg",
+    bio: "TFBOYS队长，北京电影学院表演系本科，青年演员、歌手。主演《万里归途》获百花奖最佳男主角提名，演技获主流认可。连续多届担任平遥国际电影展特约策展人及评审。",
+    stats: ["北电毕业", "金爵奖提名", "百花奖提名", "金凤凰奖新人", "平遥策展人"],
+    honors: [
+        { year: "2025", award: "🏆 第19届长春电影节形象大使", desc: "" },
+        { year: "2025", award: "上合组织国家电影节 · 青年大使", desc: "" },
+        { year: "2025", award: "第九届平遥国际电影展 · 主竞赛单元评审", desc: "罗伯特·罗西里尼荣誉" },
+        { year: "2024", award: "第26届上海国际电影节金爵奖 · 最佳男演员提名", desc: "《刺猬》" },
+        { year: "2024", award: "第37届大众电影百花奖 · 最佳男主角提名", desc: "《万里归途》" },
+        { year: "2024", award: "第14届澳门国际电影节金莲花奖 · 最佳男配角提名", desc: "《万里归途》" },
+        { year: "2024", award: "第四届平遥国际电影展 · 特约策展人", desc: "" },
+        { year: "2023", award: "第五届平遥国际电影展 · 特约策展人", desc: "" },
+        { year: "2023", award: "第六届平遥国际电影展 · 青年评审", desc: "" },
+        { year: "2023", award: "第七届平遥国际电影展 · 特约策展人", desc: "" },
+        { year: "2023", award: "第八届平遥国际电影展 · 特约策展人", desc: "" },
+        { year: "2019", award: "第17届中国电影表演艺术学会金凤凰奖 · 最佳新人奖", desc: "《解忧杂货店》" }
+    ],
+            works: [
+                { title: "万里归途", year: "2022", role: "成朗", img: "images/王俊凯/万里归途.jpg" },
+                { title: "断·桥", year: "2022", role: "孟超", img: "images/王俊凯/断桥.jpg" },
+                { title: "刺猬", year: "2024", role: "周正", img: "images/王俊凯/刺猬.jpg" },
+                { title: "野孩子", year: "2024", role: "马亮", img: "images/王俊凯/野孩子.jpg" },
+                { title: "天坑鹰猎", year: "2018", role: "张保庆", img: "images/王俊凯/天坑鹰猎.jpg" },
+                { title: "WJK", year: "2026", type: "专辑", img: "images/王俊凯/WJK.jpg" }
+            ],
+            achievementImages: [
+                "images/王俊凯/王俊凯实绩图 (1).jpg", "images/王俊凯/王俊凯实绩图 (2).jpg",
+                "images/王俊凯/王俊凯实绩图 (3).jpg", "images/王俊凯/王俊凯实绩图 (4).jpg",
+                "images/王俊凯/王俊凯实绩图 (5).jpg", "images/王俊凯/王俊凯实绩图 (6).jpg"
+            ],
+            videoUrls: ["images/王俊凯/王俊凯实绩视频 1.mp4", "images/王俊凯/王俊凯实绩视频 2.mp4"]
+        },
+        
+        // ========== 王源 ==========
+        "wangyuan": {
+            id: "wangyuan", name: "王源", category: "唱作人 / 演员",
+            avatar: "images/王源/王源头像.jpg",
+            bio: "伯克利音乐学院，原创音乐人。个人单曲86首，原创49首，百万收藏42首。4张原创专辑，鸟巢最年轻连开歌手，《王牌对王牌》担任队长。",
+            stats: ["原创歌曲49首", "4张原创专辑", "鸟巢最年轻连开", "国际MV大奖"],
+            honors: [
+                { year: "2025", award: "🏆 《在星穹下狂奔》QQ音乐年度巅峰华语专辑", desc: "" },
+                { year: "2025", award: "《牧童》MV横扫12+国际大奖", desc: "" },
+                { year: "2024", award: "QQ音乐巅峰盛典 · 年度巅峰演唱会", desc: "" },
+                { year: "2021", award: "第29届东方风云榜 · 最佳专辑", desc: "《夏野了》" }
+            ],
+            works: [
+                { title: "源", year: "2019", type: "专辑", img: "images/王源/源.jpg" },
+                { title: "夏野了", year: "2021", type: "专辑", img: "images/王源/夏野了.jpg" },
+                { title: "客厅狂欢", year: "2022", type: "专辑", img: "images/王源/客厅狂欢.jpg" },
+                { title: "在星穹下狂奔", year: "2025", type: "专辑", img: "images/王源/在星穹下狂奔.jpg" },
+                { title: "因为遇见你", year: "2016", type: "单曲", img: "images/王源/因为遇见你.jpg" },
+                { title: "十七", year: "2017", type: "单曲", img: "images/王源/17.jpg" },
+                { title: "骄傲", year: "2017", type: "单曲", img: "images/王源/骄傲.jpg" },
+                { title: "地久天长", year: "2019", role: "友情出演", img: "images/王源/地久天长.jpg" },
+                { title: "我和我的家乡", year: "2020", role: "小韩", img: "images/王源/我和我的家乡.jpg" },
+                { title: "1921", year: "2021", role: "邓小平", img: "images/王源/1921.jpg" },
+                { title: "追光的日子", year: "2023", role: "音乐策划", img: "images/王源/追光的日子.jpg" }
+            ],
+            achievementImages: ["images/王源/王源实绩图1.jpg", "images/王源/王源实绩图2.jpg", "images/王源/王源实绩图3.jpg"],
+            videoUrls: ["images/王源/王源实绩视频1.mp4", "images/王源/王源实绩视频2.mp4"]
+        },
+        
+        // ========== 时代少年团 ==========
+        "shidaishaonian": {
+            id: "shidaishaonian", name: "时代少年团", category: "偶像团体",
+            avatar: "images/时代少年团/时代少年团头像.jpg",
+            bio: "内娱新生代顶流团体，七人七色，舞台王者。TMEA年度最具影响力华语团体，东方风云榜最佳组合。",
+            stats: ["年度最佳团体", "演唱会秒罄", "国民代言", "TMEA影响力团体"],
+            honors: [
+                { year: "2024", award: "TMEA · 年度最具影响力华语团体", desc: "" },
+                { year: "2023", award: "微博之夜 · 年度影响力组合", desc: "" },
+                { year: "2023", award: "东方风云榜 · 最佳组合", desc: "" }
+            ],
+            works: [],
+            achievementImages: [
+                "images/时代少年团/时代少年团实绩图 (1).jpg", "images/时代少年团/时代少年团实绩图 (2).jpg",
+                "images/时代少年团/时代少年团实绩图 (3).jpg", "images/时代少年团/时代少年团实绩图 (4).jpg",
+                "images/时代少年团/时代少年团实绩图 (5).jpg", "images/时代少年团/时代少年团实绩图 (6).jpg",
+                "images/时代少年团/时代少年团实绩图 (7).jpg"
+            ],
+            videoUrls: ["images/时代少年团/时代少年团实绩视频.mp4"]
+        },
+        
+        // ========== 张艺兴 ==========
+        "zhangyixing": {
+            id: "zhangyixing", name: "张艺兴", category: "歌手 / 演员",
+            avatar: "images/张艺兴/张艺兴头像.jpg",
+            bio: "EXO成员，全能艺人，染色体娱乐集团CEO。中国街舞运动推广大使，格莱美音乐节中国官方唯一宣传大使。内娱首位红蓝顶奢代言人，唯一集齐三顶奢品类男艺人。",
+            stats: ["全能艺人", "染色体CEO", "街舞推广大使", "三顶奢代言人", "首位世界巡演90后"],
+            honors: [
+                { year: "2025", award: "🏆 中巴建交75周年活动制作主题曲", desc: "官方邀请" },
+                { year: "2025", award: "联合国新闻客座主持人", desc: "" },
+                { year: "2025", award: "戛纳国际电影节中国之夜全球宣传大使", desc: "" },
+                { year: "2024", award: "中国街舞运动推广大使（首位官方唯一聘请）", desc: "" },
+                { year: "2024", award: "格莱美音乐节中国官方唯一宣传大使（首位）", desc: "" },
+                { year: "2024", award: "内娱首位红蓝顶奢代言人", desc: "CHAUMET全球唯一雅外、Valentino全球首位代言人" },
+                { year: "2024", award: "首位登上《滚石》外刊正刊封面的中国歌手", desc: "" },
+                { year: "2023", award: "首位登上Lollapalooza音乐节的中国歌手", desc: "" },
+                { year: "2023", award: "首位受邀哈佛中国论坛专场分享的歌手", desc: "" }
+            ],
+            works: [
+                { title: "莲", year: "2020", type: "专辑", img: "images/张艺兴/莲.jpg" },
+                { title: "SHEEP", year: "2017", type: "专辑", img: "images/张艺兴/sheep.jpg" },
+                { title: "Honey", year: "2019", type: "专辑", img: "images/张艺兴/Honey.jpg" },
+                { title: "STEP", year: "2023", type: "专辑", img: "images/张艺兴/STEP.jpg" },
+                { title: "闹天宫", year: "2021", type: "单曲", img: "images/张艺兴/闹天宫.jpg" }
+            ],
+            achievementImages: [
+                "images/张艺兴/张艺兴实绩图 (1).jpg", "images/张艺兴/张艺兴实绩图 (2).jpg",
+                "images/张艺兴/张艺兴实绩图 (3).jpg", "images/张艺兴/张艺兴实绩图 (4).jpg",
+                "images/张艺兴/张艺兴实绩图 (5).jpg", "images/张艺兴/张艺兴实绩图 (6).jpg"
+            ],
+            videoUrls: ["images/张艺兴/张艺兴实绩视频.mp4"]
+        },
+        
+        // ========== 张译 ==========
+        "zhangyi": {
+            id: "zhangyi", name: "张译", category: "实力演员",
+            avatar: "images/张译/张译头像.jpg",
+            bio: "国家一级演员，内地唯一连续十年主演电影进豆瓣华语年度TOP10演员。电影三大奖大满贯：金鸡影帝、百花影帝、双封华表影帝。白玉兰视帝。主演电影累计票房超230亿。",
+            stats: ["国家一级演员", "金鸡/百花/华表大满贯", "白玉兰视帝", "230亿票房"],
+            honors: [
+                { year: "2024", award: "🏆 第19届华表奖 · 优秀男演员", desc: "《三大队》二封华表影帝" },
+                { year: "2022", award: "第36届百花奖 · 最佳男主角", desc: "《悬崖之上》" },
+                { year: "2021", award: "第34届金鸡奖 · 最佳男主角", desc: "《悬崖之上》" },
+                { year: "2017", award: "第23届白玉兰奖 · 最佳男主角", desc: "《鸡毛飞上天》" },
+                { year: "2015", award: "第30届金鸡奖 · 最佳男配角", desc: "《亲爱的》" }
+            ],
+            works: [
+                { title: "悬崖之上", year: "2021", role: "张宪臣", img: "images/张译/悬崖之上.jpg" },
+                { title: "八佰", year: "2020", role: "老算盘", img: "images/张译/八佰.jpg" },
+                { title: "万里归途", year: "2022", role: "宗大伟", img: "images/张译/万里归途.jpg" },
+                { title: "三大队", year: "2023", role: "程兵", img: "images/张译/三大队.jpg" },
+                { title: "金刚川", year: "2020", role: "张飞", img: "images/张译/金刚川.jpg" },
+                { title: "追凶者也", year: "2016", role: "董小凤", img: "images/张译/追凶者也.jpg" },
+                { title: "士兵突击", year: "2006", role: "史今", img: "images/张译/士兵突击.png" },
+                { title: "狂飙", year: "2023", role: "安欣", img: "images/张译/狂飙.jpg" }
+            ],
+            achievementImages: ["images/张译/张译实绩图1.jpg", "images/张译/张译实绩图2.jpg", "images/张译/张译实绩图3.jpg"],
+            videoUrls: ["images/张译/张译实绩视频.mp4"]
+        },
+        
+        // ========== 孙俪 ==========
+        "sunli": {
+            id: "sunli", name: "孙俪", category: "实力演员",
+            avatar: "images/孙俪/孙俪头像.jpg",
+            bio: "80后首位集齐飞天奖、金鹰奖、白玉兰奖电视剧三大奖大满贯视后。白玉兰奖历史提名次数最多女演员（8提2中）。国产剧收视女王。",
+            stats: ["三大奖大满贯视后", "白玉兰8提2中", "收视女王", "德艺双馨"],
+            honors: [
+                { year: "2025", award: "🏆 CMG总台视后", desc: "《蛮好的人生》" },
+                { year: "2018", award: "第31届飞天奖 · 优秀女演员", desc: "《那年花开月正圆》" },
+                { year: "2016", award: "第22届白玉兰奖 · 最佳女主角", desc: "《芈月传》" },
+                { year: "2014", award: "第20届白玉兰奖 · 最佳女主角", desc: "《辣妈正传》" },
+                { year: "2014", award: "第27届金鹰奖 · 观众喜爱的女演员", desc: "《辣妈正传》" }
+            ],
+            works: [
+                { title: "甄嬛传", year: "2012", role: "甄嬛", img: "images/孙俪/甄嬛传.jpg" },
+                { title: "芈月传", year: "2015", role: "芈月", img: "images/孙俪/芈月传.jpg" },
+                { title: "那年花开月正圆", year: "2017", role: "周莹", img: "images/孙俪/那年花开月正圆.jpg" },
+                { title: "辣妈正传", year: "2013", role: "夏冰", img: "images/孙俪/辣妈正传.jpg" },
+                { title: "安家", year: "2020", role: "房似锦", img: "images/孙俪/安家.jpg" }
+            ],
+            achievementImages: ["images/孙俪/孙俪实绩图 (1).jpg", "images/孙俪/孙俪实绩图 (2).jpg"],
+            videoUrls: ["images/孙俪/孙俪实绩视频.mp4"]
+        },
+        
+        // ========== 迪丽热巴 ==========
+        "dilireba": {
+            id: "dilireba", name: "迪丽热巴", category: "演员",
+            avatar: "images/迪丽热巴/迪丽热巴头像.jpg",
+            bio: "90后唯一电视剧三大奖全提名演员。金鹰奖'金鹰女神'+双料视后。主演8部剧集均播放量破5000万，累计播放量超500亿。",
+            stats: ["金鹰女神", "双料视后", "90后扛剧女王", "500亿播放量"],
+            honors: [
+                { year: "2025", award: "🏆 五个一工程奖", desc: "《利剑玫瑰》" },
+                { year: "2018", award: "第29届金鹰奖 · 观众喜爱+最具人气女演员", desc: "《漂亮的李慧珍》" },
+                { year: "2018", award: "第29届金鹰奖 · 金鹰女神", desc: "" },
+                { year: "2020", award: "釜山国际电影节 · 最佳新星", desc: "《三生三世枕上书》" }
+            ],
+            works: [
+                { title: "三生三世十里桃花", year: "2017", role: "白凤九", img: "images/迪丽热巴/三生三世十里桃花.jpg" },
+                { title: "漂亮的李慧珍", year: "2017", role: "李慧珍", img: "images/迪丽热巴/漂亮的李慧珍.jpg" },
+                { title: "你是我的荣耀", year: "2021", role: "乔晶晶", img: "images/迪丽热巴/你是我的荣耀.jpg" },
+                { title: "长歌行", year: "2021", role: "李长歌", img: "images/迪丽热巴/长歌行.jpg" },
+                { title: "公诉", year: "2023", role: "安旎", img: "images/迪丽热巴/公诉.jpg" },
+                { title: "利剑玫瑰", year: "2025", role: "邓妍", img: "images/迪丽热巴/利剑玫瑰.jpg" }
+            ],
+            achievementImages: [
+                "images/迪丽热巴/迪丽热巴实绩图 (1).jpg", "images/迪丽热巴/迪丽热巴实绩图 (2).jpg",
+                "images/迪丽热巴/迪丽热巴实绩图 (3).jpg", "images/迪丽热巴/迪丽热巴实绩图 (4).jpg",
+                "images/迪丽热巴/迪丽热巴实绩图 (5).jpg"
+            ],
+            videoUrls: ["images/迪丽热巴/迪丽热巴实绩视频 (1).mp4", "images/迪丽热巴/迪丽热巴实绩视频 (2).mp4"]
+        },
+        
+        // ========== 邓超 ==========
+        "dengchao": {
+            id: "dengchao", name: "邓超", category: "演员 / 导演",
+            avatar: "images/邓超/邓超实绩图 (1).jpg",
+            bio: "金鸡影帝、金爵影帝。主演电影总票房超130亿。电视剧'皇帝专业户'，电影转型成功，综艺国民度顶级。",
+            stats: ["金鸡影帝", "金爵影帝", "130亿票房", "导演", "综艺顶流"],
+            honors: [
+        { year: "2023", award: "🏆 第36届中国电影金鸡奖 · 评委会特别奖", desc: "《中国乒乓之绝地反击》" },
+        { year: "2023", award: "第18届中国长春电影节金鹿奖 · 最佳导演提名", desc: "《中国乒乓之绝地反击》" },
+        { year: "2018", award: "第55届台湾电影金马奖 · 最佳男主角提名", desc: "《影》" },
+        { year: "2018", award: "第10届澳门国际电影节 · 最佳男主角提名", desc: "《影》" },
+        { year: "2017", award: "🏆 第31届中国电影金鸡奖 · 最佳男主角", desc: "《烈日灼心》" },
+        { year: "2017", award: "第36届香港电影金像奖 · 最佳原创电影歌曲提名", desc: "《恶棍天使》主题曲" },
+        { year: "2017", award: "第17届华语电影传媒大奖 · 瞩目男演员提名", desc: "" },
+        { year: "2016", award: "第33届大众电影百花奖 · 最佳男主角提名", desc: "《烈日灼心》" },
+        { year: "2016", award: "第16届金凤凰奖 · 学会奖", desc: "" },
+        { year: "2015", award: "🏆 第18届上海国际电影节金爵奖 · 最佳男演员", desc: "《烈日灼心》" },
+        { year: "2015", award: "第52届台湾电影金马奖 · 最佳男主角提名", desc: "《烈日灼心》" },
+        { year: "2015", award: "第6届中国电影导演协会 · 年度男演员提名", desc: "《烈日灼心》" },
+        { year: "2015", award: "电影频道M榜 · 年度影片、年度口碑影片", desc: "《烈日灼心》" },
+        { year: "2014", award: "第5届电视剧风云盛典 · 最受欢迎男演员", desc: "" },
+        { year: "2011", award: "第30届香港电影金像奖 · 最佳男配角提名", desc: "《狄仁杰之通天帝国》" },
+        { year: "2011", award: "第2届广州大学生电影节 · 最受欢迎男演员", desc: "" },
+        { year: "2009", award: "第27届中国电影金鸡奖 · 最佳男配角提名", desc: "《集结号》" },
+        { year: "2008", award: "🏆 第29届大众电影百花奖 · 最佳男配角", desc: "《集结号》" },
+        { year: "2008", award: "浙江牡丹奖 · 杰出演员", desc: "" }
+    ],
+            works: [
+                { title: "烈日灼心", year: "2015", role: "辛小丰", img: "images/邓超/烈日灼心.jpg" },
+                { title: "美人鱼", year: "2016", role: "刘轩", img: "images/邓超/美人鱼.jpg" },
+                { title: "中国合伙人", year: "2013", role: "孟晓骏", img: "images/邓超/中国合伙人.jpg" },
+                { title: "影", year: "2018", role: "境州/子虞", img: "images/邓超/影.jpg" },
+                { title: "乘风破浪", year: "2017", role: "徐太浪", img: "images/邓超/乘风破浪.jpg" },
+                { title: "银河补习班", year: "2019", role: "马皓文", img: "images/邓超/银河补习班.jpg" },
+                { title: "少年天子", year: "2003", role: "顺治皇帝", img: "images/邓超/少年天子.jpg" },
+                { title: "甜蜜蜜", year: "2008", role: "雷雷", img: "images/邓超/甜蜜蜜.jpg" }
+            ],
+            achievementImages: [
+                "images/邓超/邓超实绩图 (2).jpg",
+                "images/邓超/邓超实绩图 (3).jpg", "images/邓超/邓超实绩图 (4).jpg",
+                "images/邓超/邓超实绩图 (5).jpg"
+            ],
+            videoUrls: ["images/邓超/邓超实绩视频1.mp4", "images/邓超/邓超实绩视频3.mp4"]
+        },
+        
+        // ========== 沈腾 ==========
+        "shengteng": {
+            id: "shengteng", name: "沈腾", category: "喜剧演员",
+            avatar: "images/沈腾/沈腾头像 (2).jpg",
+            bio: "中国影史首位主演电影总票房突破400亿的演员。7部作品单片票房超30亿。春晚'郝建'系列、《王牌对王牌》常驻，国民笑星。",
+            stats: ["🏆 首位400亿影人", "7部30亿+作品", "喜剧之王", "国民笑星"],
+            honors: [
+                { year: "2024", award: "第37届金鸡奖 · 最佳男主角提名", desc: "《飞驰人生2》" },
+                { year: "2023", award: "第36届金鸡奖 · 最佳男主角提名", desc: "《满江红》" },
+                { year: "2022", award: "第35届金鸡奖 · 最佳男主角提名", desc: "《独行月球》" }
+            ],
+            works: [
+                { title: "夏洛特烦恼", year: "2015", role: "夏洛", img: "images/沈腾/夏洛特烦恼.jpg" },
+                { title: "西虹市首富", year: "2018", role: "王多鱼", img: "images/沈腾/西虹市首富.jpg" },
+                { title: "飞驰人生", year: "2019", role: "张驰", img: "images/沈腾/飞驰人生.jpg" },
+                { title: "疯狂的外星人", year: "2019", role: "耿浩", img: "images/沈腾/疯狂的外星人.jpg" },
+                { title: "你好，李焕英", year: "2021", role: "沈光林", img: "images/沈腾/你好李焕英.jpg" },
+                { title: "独行月球", year: "2022", role: "独孤月", img: "images/沈腾/独行月球.jpg" },
+                { title: "满江红", year: "2023", role: "张大", img: "images/沈腾/满江红.jpg" },
+                { title: "抓娃娃", year: "2024", role: "马成钢", img: "images/沈腾/抓娃娃.jpg" }
+            ],
+            achievementImages: [
+                "images/沈腾/沈腾实绩图 (1).jpg", "images/沈腾/沈腾实绩图 (2).jpg",
+                "images/沈腾/沈腾实绩图 (3).jpg", "images/沈腾/沈腾实绩图 (4).jpg",
+                "images/沈腾/沈腾实绩图 (5).jpg"
+            ],
+            videoUrls: ["images/沈腾/沈腾实绩视频1.mp4", "images/沈腾/沈腾实绩视频2.mp4"]
+        },
+        
+        // ========== 赵丽颖 ==========
+        "zhaoliying": {
+            id: "zhaoliying", name: "赵丽颖", category: "实力演员",
+            avatar: "images/赵丽颖/赵丽颖头像.jpg",
+            bio: "国民女神，金鹰奖、白玉兰奖双料视后。主演《花千骨》《知否》《风吹半夏》等爆款剧集。",
+            stats: ["金鹰视后", "白玉兰视后", "收视女王", "国民度TOP"],
+            honors: [
+        { year: "2024", award: "🏆 第34届中国电视剧飞天奖 · 优秀女演员", desc: "《风吹半夏》饰演许半夏" },
+        { year: "2024", award: "🏆 第32届中国电视金鹰奖 · 最佳女主角", desc: "《风吹半夏》二封金鹰视后" },
+        { year: "2024", award: "🏆 第37届大众电影百花奖 · 最佳女配角", desc: "《第二十条》饰演郝秀萍" },
+        { year: "2024", award: "第37届中国电影金鸡奖 · 最佳女配角（提名）", desc: "《第二十条》饰演郝秀萍" },
+        { year: "2023", award: "第28届上海电视节白玉兰奖 · 最佳女主角（提名）", desc: "《风吹半夏》饰演许半夏" },
+        { year: "2020", award: "第30届中国电视金鹰奖 · 观众喜爱的女演员", desc: "《知否知否应是绿肥红瘦》饰演盛明兰" },
+        { year: "2019", award: "第25届上海电视节白玉兰奖 · 最佳女主角（提名）", desc: "《知否知否应是绿肥红瘦》饰演盛明兰" },
+        { year: "2016", award: "🏆 第28届中国电视金鹰奖 · 观众喜爱的女演员", desc: "《花千骨》饰演花千骨，首封金鹰视后" },
+        { year: "2016", award: "第22届上海电视节白玉兰奖 · 最佳女主角（提名）", desc: "《花千骨》饰演花千骨" }
+    ],
+            works: [
+                { title: "花千骨", year: "2015", role: "花千骨", img: "images/赵丽颖/花千骨.jpg" },
+                { title: "知否知否应是绿肥红瘦", year: "2018", role: "盛明兰", img: "images/赵丽颖/知否知否应是绿肥红瘦.jpg" },
+                { title: "风吹半夏", year: "2022", role: "许半夏", img: "images/赵丽颖/风吹半夏.jpg" },
+                { title: "与凤行", year: "2024", role: "沈璃", img: "images/赵丽颖/与凤行.jpg" },
+                { title: "第二十条", year: "2024", role: "郝秀萍", img: "images/赵丽颖/第二十条.jpg" }
+            ],
+            achievementImages: [
+                "images/赵丽颖/赵丽颖实绩图 (1).jpg", "images/赵丽颖/赵丽颖实绩图 (2).jpg",
+                "images/赵丽颖/赵丽颖实绩图 (3).jpg", "images/赵丽颖/赵丽颖实绩图 (4).jpg",
+                "images/赵丽颖/赵丽颖实绩图 (5).jpg", "images/赵丽颖/赵丽颖实绩图 (6).jpg"
+            ],
+            videoUrls: ["images/赵丽颖/赵丽颖实绩视频 (1).mp4", "images/赵丽颖/赵丽颖实绩视频 (2).mp4", "images/赵丽颖/赵丽颖实绩视频 (3).mp4"]
+        },
+        
+        // ========== TFBOYS ==========
+        "tfboys": {
+            id: "tfboys", name: "TFBOYS", category: "偶像团体",
+            avatar: "images/TFBOYS/TFBOYS头像 (1).jpg",
+            bio: "2013年8月6日出道，内娱养成系鼻祖、国民顶流组合。应援色橙色，粉丝名'四叶草'。十年之约演唱会创吉尼斯世界纪录。",
+            stats: ["十年顶流", "春晚常客", "现象级组合", "吉尼斯纪录"],
+             honors: [
+        { year: "2023", award: "🏆 吉尼斯世界纪录", desc: "十年之约演唱会168万付费直播观众，单一平台最多人同时在线观看" },
+        { year: "2023", award: "微博之夜 · 年度影响力组合", desc: "" },
+        { year: "2020", award: "微博之夜 · 微博十年影响力组合", desc: "" },
+        { year: "2019", award: "爱奇艺尖叫之夜 · 尖叫组合", desc: "" },
+        { year: "2019", award: "TMEA · 年度最佳团体", desc: "" },
+        { year: "2018", award: "微博之夜 · 年度正能量偶像、最具影响力组合", desc: "" },
+        { year: "2017", award: "微博之夜 · 微博King", desc: "" },
+        { year: "2017", award: "亚洲新歌榜 · 最佳组合", desc: "" },
+        { year: "2017", award: "咪咕汇 · 年度最受欢迎乐团、年度最具号召力乐团", desc: "" },
+        { year: "2017", award: "爱奇艺尖叫之夜 · 年度组合", desc: "" },
+        { year: "2016", award: "音悦V榜 · 内地最佳组合", desc: "" },
+        { year: "2016", award: "城市至尊音乐榜 · 年度听众最爱团体", desc: "《大梦想家》年度20大金曲" },
+        { year: "2015", award: "东方风云榜 · 最佳组合、年度风云组合", desc: "年度十大金曲《青春修炼手册》" },
+        { year: "2015", award: "音乐风云榜 · 年度最受欢迎组合", desc: "年度最受欢迎歌曲《青春修炼手册》" },
+        { year: "2015", award: "QQ音乐年度盛典 · 华语最受欢迎组合、新势力组合", desc: "" },
+        { year: "2015", award: "音悦V榜年度盛典 · 内地最具人气艺人、内地年度风向艺人", desc: "音悦直播人气歌手" },
+        { year: "2014", award: "音悦V榜年度盛典 · 内地最具人气歌手", desc: "音悦直播人气歌手" },
+        { year: "2014", award: "爱奇艺尖叫之夜 · 年度最受欢迎组合", desc: "年度金曲《青春修炼手册》" }
+    ],
+           works: [
+        { title: "Heart", year: "2013", type: "出道单曲", img: "images/TFBOYS/Heart.jpg" },
+        { title: "青春修炼手册", year: "2014", type: "单曲", img: "images/TFBOYS/青春修炼手册.jpg" },
+        { title: "大梦想家", year: "2015", type: "单曲", img: "images/TFBOYS/大梦想家.jpg" },
+        { title: "第一次告白", year: "2019", type: "单曲", img: "images/TFBOYS/第一次告白.jpg" },
+        { title: "和你在一起", year: "2020", type: "单曲", img: "images/TFBOYS/和你在一起.jpg" },
+        { title: "我们的少年时代", year: "2017", type: "电视剧", img: "images/TFBOYS/我们的少年时代.jpg" }
+    ],
+            achievementImages: [
+                "images/TFBOYS/TFBOYS实绩图 (1).jpg", "images/TFBOYS/TFBOYS实绩图 (2).jpg",
+                "images/TFBOYS/TFBOYS实绩图 (3).jpg", "images/TFBOYS/TFBOYS实绩图 (4).jpg",
+                "images/TFBOYS/TFBOYS实绩图 (7).jpg", "images/TFBOYS/TFBOYS实绩图 (8).jpg"
+            ],
+            videoUrls: ["images/TFBOYS/TFBOYS实绩视频.mp4"]
+        },
+        
+        // ========== 宋佳 ==========
+        "songjia": {
+            id: "songjia", name: "宋佳", category: "实力演员",
+            avatar: "images/宋佳/宋佳头像 (1).jpg",
+            bio: "内娱80后首位影视双满贯（金鸡影后+白玉兰视后+金鹰视后）。中国国家话剧院演员，中国影协理事。",
+            stats: ["金鸡影后", "白玉兰视后", "金鹰视后", "双满贯"],
+            honors: [
+                { year: "2025", award: "🏆 第38届金鸡奖 · 最佳女主角", desc: "《好东西》二封影后" },
+                { year: "2025", award: "第30届白玉兰奖 · 最佳女主角", desc: "《山花烂漫时》二封视后" },
+                { year: "2013", award: "第29届金鸡奖 · 最佳女主角", desc: "《萧红》" },
+                { year: "2012", award: "第18届白玉兰奖 · 最佳女主角", desc: "《悬崖》" }
+            ],
+            works: [
+                { title: "悬崖", year: "2012", role: "顾秋妍", img: "images/宋佳/悬崖.jpg" },
+                { title: "山花烂漫时", year: "2024", role: "张桂梅", img: "images/宋佳/山花烂漫时.jpg" },
+                { title: "好东西", year: "2024", role: "王铁梅", img: "images/宋佳/好东西.jpg" },
+                { title: "闯关东", year: "2007", role: "谭鲜儿", img: "images/宋佳/闯关东.jpg" }
+            ],
+            achievementImages: ["images/宋佳/宋佳实绩图 (1).jpg", "images/宋佳/宋佳实绩图 (2).jpg"],
+            videoUrls: ["images/宋佳/宋佳实绩视频.mp4"]
+        },
+        
+        // ========== 杨幂 ==========
+        "yangmi": {
+            id: "yangmi", name: "杨幂", category: "演员 / 歌手",
+            avatar: "images/杨幂/杨幂头像 (3).jpg",
+            bio: "85花首位百亿票房女演员、双料视后（金鹰+总台）。嘉行传媒创始人，中国视协双新委员会副会长。",
+            stats: ["百亿票房", "金鹰视后", "总台视后", "85花标杆"],
+            honors: [
+                { year: "2026", award: "🏆 CMG年度女演员", desc: "《生万物》总台视后" },
+                { year: "2017", award: "休斯顿国际电影节 · 最佳女主角", desc: "《逆时营救》" },
+                { year: "2012", award: "第9届金鹰节 · 最具人气女演员", desc: "《北京爱情故事》" }
+            ],
+            works: [
+                { title: "仙剑奇侠传三", year: "2009", role: "唐雪见", img: "images/杨幂/仙剑奇侠传三.jpg" },
+                { title: "宫锁心玉", year: "2011", role: "洛晴川", img: "images/杨幂/宫锁心玉.jpg" },
+                { title: "三生三世十里桃花", year: "2017", role: "白浅", img: "images/杨幂/三生三世十里桃花.jpg" },
+                { title: "刺杀小说家", year: "2021", role: "屠灵", img: "images/杨幂/刺杀小说家.jpg" },
+                { title: "生万物", year: "2025", role: "宁绣绣", img: "images/杨幂/生万物.jpg" }
+            ],
+            achievementImages: ["images/杨幂/杨幂实绩图 (1).jpg", "images/杨幂/杨幂实绩图 (2).jpg", "images/杨幂/杨幂实绩图 (3).jpg"],
+            videoUrls: ["images/杨幂/杨幂实绩视频 (1).mp4", "images/杨幂/杨幂实绩视频 (2).mp4"]
+        },
+        
+        // ========== 周深 ==========
+        "zhoushen": {
+            id: "zhoushen", name: "周深", category: "歌手",
+            avatar: "images/周深/周深头像 (5).jpg",
+            bio: "华语乐坛顶流实力唱将、OST之王、主流官方认证国民歌手。累计160+首影视金曲，4首作品纳入九年义务教育音乐教材。",
+            stats: ["OST之王", "160+影视金曲", "教材收录4首", "世界巡演"],
+            honors: [
+                { year: "2025", award: "🏆 微博之夜 · 年度影响力歌手", desc: "" },
+                { year: "2023", award: "第37届华鼎奖 · 华语最佳歌手", desc: "" },
+                { year: "2022", award: "中宣部五个一工程奖", desc: "《我的答案》" },
+                { year: "2020-2021", award: "TMEA · 年度最佳内地男歌手（蝉联）", desc: "" }
+            ],
+            works: [
+                { title: "大鱼", year: "2016", type: "单曲", img: "images/周深/大鱼.jpg" },
+                { title: "光亮", year: "2021", type: "单曲", img: "images/周深/光亮.jpg" },
+                { title: "周深的深", year: "2022", type: "单曲", img: "images/周深/周深的深.jpg" },
+                { title: "小深情", year: "2022", type: "单曲", img: "images/周深/小深情.jpg" },
+                { title: "等天晴", year: "2024", type: "专辑", img: "images/周深/等天晴.jpg" }
+            ],
+            achievementImages: ["images/周深/周深实绩图 (1).jpg", "images/周深/周深实绩图 (2).jpg"],
+            videoUrls: ["images/周深/周深实绩视频 (1).mp4", "images/周深/周深实绩视频 (2).mp4"]
+        }
+    };
+
+    function getUrlParam(name) { return new URLSearchParams(window.location.search).get(name); }
+    let currentVideoIndex = 0, currentVideoUrls = [];
+    function switchVideo(index) {
+        if (!currentVideoUrls || currentVideoUrls.length === 0) return;
+        currentVideoIndex = index;
+        const mainVideo = document.getElementById('mainVideo');
+        if (mainVideo) { mainVideo.src = currentVideoUrls[currentVideoIndex]; mainVideo.load(); mainVideo.play(); }
+        document.querySelectorAll('.mini-video-item').forEach((item, i) => { if (i === currentVideoIndex) item.classList.add('active-mini'); else item.classList.remove('active-mini'); });
+    }
+    function initImageCarousel(images, containerId) {
+        if (!images || images.length === 0) return;
+        let currentIdx = 0;
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = `<div class="image-carousel"><div class="carousel-img-container" id="imgCarouselContainer"></div><button class="img-carousel-btn img-prev" id="imgPrevBtn">‹</button><button class="img-carousel-btn img-next" id="imgNextBtn">›</button><div class="img-dots" id="imgDotsContainer"></div></div>`;
+        const imgContainer = document.getElementById('imgCarouselContainer');
+        images.forEach((img, idx) => { const imgEl = document.createElement('img'); imgEl.src = img; imgEl.className = 'carousel-img-slide' + (idx === 0 ? ' active-img' : ''); imgEl.onerror = () => { imgEl.src = 'https://picsum.photos/800/450'; }; imgContainer.appendChild(imgEl); });
+        const dotsContainer = document.getElementById('imgDotsContainer');
+        images.forEach((_, idx) => { const dot = document.createElement('span'); dot.className = 'img-dot' + (idx === 0 ? ' active-img-dot' : ''); dot.addEventListener('click', () => goToImgSlide(idx)); dotsContainer.appendChild(dot); });
+        function goToImgSlide(index) { const slides = document.querySelectorAll('.carousel-img-slide'); if (slides.length === 0) return; slides[currentIdx].classList.remove('active-img'); currentIdx = (index + slides.length) % slides.length; slides[currentIdx].classList.add('active-img'); document.querySelectorAll('.img-dot').forEach((dot, i) => dot.classList.toggle('active-img-dot', i === currentIdx)); }
+        document.getElementById('imgPrevBtn')?.addEventListener('click', () => goToImgSlide(currentIdx - 1));
+        document.getElementById('imgNextBtn')?.addEventListener('click', () => goToImgSlide(currentIdx + 1));
+        setInterval(() => goToImgSlide(currentIdx + 1), 4000);
+    }
+    function renderDetail(artistId) {
+        const artist = artistsDetailData[artistId];
+        if (!artist) { document.getElementById('contentContainer').innerHTML = '<div style="text-align:center; padding:3rem;">艺人不存在</div>'; return; }
+        const honorsHtml = artist.honors.map(h => `<div class="honor-item"><div class="honor-year">${h.year}</div><div class="honor-desc"><div class="honor-award">${h.award}</div><div style="font-size:0.85rem;">${h.desc}</div></div></div>`).join('');
+        const worksHtml = artist.works.length > 0 ? `<div class="works-grid">${artist.works.map(w => `<div style="background:var(--bg-page); border-radius:16px; padding:0.8rem; text-align:center;"><img src="${w.img}" style="width:100%; height:100px; object-fit:cover; border-radius:12px;" onerror="this.src='https://picsum.photos/200/150'"><div style="margin-top:0.5rem; font-weight:600;">${w.title}</div><div style="font-size:0.75rem;">${w.year} · ${w.role || w.type || ''}</div></div>`).join('')}</div>` : '<p style="color:var(--text-muted);">暂无作品数据</p>';
+        let videoHtml = '';
+        if (artist.videoUrls && artist.videoUrls.length > 0) {
+            currentVideoUrls = artist.videoUrls;
+            let miniVideosHtml = '';
+            if (artist.videoUrls.length > 1) {
+                miniVideosHtml = `<div style="margin-top:1rem;"><div class="section-title" style="font-size:1rem;">📁 更多视频（点击切换）</div><div class="mini-video-list" id="miniVideoList">`;
+                for (let i = 0; i < artist.videoUrls.length; i++) { miniVideosHtml += `<div class="mini-video-item ${i === 0 ? 'active-mini' : ''}" data-index="${i}"><video src="${artist.videoUrls[i]}" style="width:100%; height:100px; object-fit:cover;"></video><p>视频 ${i+1}</p></div>`; }
+                miniVideosHtml += `</div></div>`;
+            }
+            videoHtml = `<div class="video-section"><div class="section-title">🎬 实绩视频</div><div class="video-container"><video id="mainVideo" controls src="${artist.videoUrls[0]}" type="video/mp4" style="width:100%; height:100%; object-fit:contain;"></video></div>${miniVideosHtml}</div>`;
+        } else { videoHtml = `<div class="video-section"><div class="section-title">🎬 实绩视频</div><div class="video-container"><p style="padding:2rem; text-align:center;">暂无视频</p></div></div>`; }
+        const galleryHtml = `<div class="gallery-section"><div class="section-title">📸 实绩图集</div><div id="imageCarouselContainer"></div></div>`;
+        const html = `<div class="artist-hero"><img class="hero-img" src="${artist.avatar}" onerror="this.src='https://picsum.photos/800/500'"><div class="hero-info"><h1 class="artist-name">${artist.name}</h1><span class="artist-category">${artist.category}</span><p class="artist-bio">${artist.bio}</p><div class="stats">${artist.stats.map(s => `<span class="stat-item">${s}</span>`).join('')}</div></div></div>${videoHtml}${galleryHtml}<div class="honor-section"><h2 class="section-title">🏅 获奖与提名</h2><div class="honor-list">${honorsHtml}</div></div><div class="works-section"><h2 class="section-title">🎬 代表作品</h2>${worksHtml}</div>`;
+        document.getElementById('contentContainer').innerHTML = html;
+        if (artist.videoUrls && artist.videoUrls.length > 1) { document.querySelectorAll('.mini-video-item').forEach(item => { item.addEventListener('click', function() { switchVideo(parseInt(this.getAttribute('data-index'))); }); }); }
+        if (artist.achievementImages && artist.achievementImages.length) { setTimeout(() => initImageCarousel(artist.achievementImages, 'imageCarouselContainer'), 100); } else { document.getElementById('imageCarouselContainer') && (document.getElementById('imageCarouselContainer').innerHTML = '<p style="padding:1rem; text-align:center;">暂无图集</p>'); }
+    }
+    let isDark = false;
+    const themeBtn = document.getElementById('themeToggleBtn');
+    function toggleTheme() { isDark = !isDark; document.body.classList.toggle('dark', isDark); themeBtn.innerHTML = isDark ? '☀️ 明亮模式' : '🌙 暗黑模式'; }
+    themeBtn.addEventListener('click', toggleTheme);
+    const artistId = getUrlParam('id');
+    if (artistId && artistsDetailData[artistId]) renderDetail(artistId);
+    else document.getElementById('contentContainer').innerHTML = '<div style="text-align:center; padding:3rem;">请从实绩中心选择艺人查看详情</div>';
+</script>
+</body>
+</html>
